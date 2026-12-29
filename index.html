@@ -1,0 +1,3325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedmaker — MasSa Studio (Bootstrap)</title>
+    <!-- Bootstrap 5.3 CSS & JS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.460.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Google Fonts: Complete Sans-Serif Collection + Editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Outfit:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fm-purple: #6c5ce7;
+            --fm-purple-dark: #5a4ad1;
+            --fm-sidebar-bg: #17182b;
+            --fm-sidebar-active: #292c47;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f6fb;
+            color: #18202f;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .sidebar-panel {
+            background-color: var(--fm-sidebar-bg);
+            color: #e2e8f0;
+        }
+        @media (min-width: 992px) {
+            .sidebar-panel {
+                width: 265px;
+                min-height: 100vh;
+                flex-shrink: 0;
+            }
+        }
+        .brand-logo-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #9c88ff, #6348db);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(99, 72, 219, 0.35);
+        }
+        .nav-btn {
+            background: transparent;
+            border: 0;
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            background-color: #242740;
+            color: #ffffff;
+        }
+        .nav-btn.active {
+            background-color: var(--fm-sidebar-active);
+            color: #ffffff;
+        }
+        .btn-fm-primary {
+            background-color: var(--fm-purple);
+            border-color: var(--fm-purple);
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .btn-fm-primary:hover, .btn-fm-primary:focus {
+            background-color: var(--fm-purple-dark);
+            border-color: var(--fm-purple-dark);
+            color: #ffffff;
+        }
+        .btn-fm-gradient {
+            background: linear-gradient(90deg, #6c5ce7, #8b5cf6);
+            border: 0;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .btn-fm-gradient:hover {
+            background: linear-gradient(90deg, #5a4ad1, #7c3aed);
+            color: #ffffff;
+        }
+        .text-fm-purple {
+            color: var(--fm-purple) !important;
+        }
+        .bg-fm-soft {
+            background-color: #eef0ff !important;
+        }
+        .canvas-checker {
+            background-color: #eceef5;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        #studio-canvas {
+            touch-action: none;
+            box-shadow: 0 22px 48px -12px rgba(20, 24, 52, 0.24);
+            max-width: 420px;
+            width: 100%;
+            height: auto;
+            cursor: grab;
+        }
+        #studio-canvas:active {
+            cursor: grabbing;
+        }
+        .engine-card {
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .engine-card:hover {
+            border-color: var(--fm-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -8px rgba(108, 92, 231, 0.2);
+        }
+        .upload-dropzone {
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 0.85rem;
+            background-color: #f8fafc;
+            transition: border-color 0.2s;
+        }
+        .upload-dropzone:hover {
+            border-color: var(--fm-purple);
+        }
+        .upload-ref-zone {
+            border: 1.5px dashed #f59e0b;
+            border-radius: 0.85rem;
+            background-color: rgba(254, 243, 199, 0.55);
+        }
+        .text-xs-custom {
+            font-size: 0.75rem;
+        }
+        .text-xxs-custom {
+            font-size: 0.68rem;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner-ring {
+            width: 42px;
+            height: 42px;
+            border: 4px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #9c88ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-vh-100 d-flex flex-column flex-lg-row">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-box" class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-2" style="z-index: 1080; pointer-events: none;"></div>
+
+    <!-- Welcome & API / Privacy Notice Modal -->
+    <div id="welcome-notice-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index: 1070; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);">
+        <div class="bg-white rounded-4 border shadow-lg p-4 w-100" style="max-width: 460px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="brand-logo-badge flex-shrink-0">F</div>
+                <div>
+                    <h5 class="fw-bolder text-dark mb-0 fs-6">Selamat Datang di Feedmaker — MasSa Studio</h5>
+                    <small class="text-secondary text-xxs-custom">Informasi Penting Sebelum Mulai Mendesain</small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-2 mb-3 text-xs-custom">
+                <div class="p-3 rounded-3 bg-fm-soft border border-primary-subtle d-flex align-items-start gap-2">
+                    <i data-lucide="key-round" class="text-fm-purple flex-shrink-0 mt-1" style="width:16px;height:16px;"></i>
+                    <div>
+                        <div class="fw-bold text-dark">Tautkan Gemini API Key Anda</div>
+                        <div class="text-secondary mt-1" style="font-size: 0.7rem;">Agar fitur AI bisa dipakai (pembuatan gambar bisa memerlukan akun berbayar) saat online, silakan tautkan <b>Gemini API Key</b> gratis Anda di menu <b>Brand Kit & API</b>.</div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle d-flex align-items-start gap-2">
+                    <i data-lucide="shield-check" class="text-success flex-shrink-0 mt-1" style="width:16px;height:16px;"></i>
+                    <div>
+                        <div class="fw-bold text-dark">Privasi Desain 100% Milik Anda</div>
+                        <div class="text-secondary mt-1" style="font-size: 0.7rem;">Desain, aset, dan API Key disimpan di browser ini. Saat Anda menekan Generate, brief dan gambar yang dipakai dikirim ke Google Gemini API.<b>Pengguna lain tidak dapat melihat desain Anda.</b></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="chk-hide-welcome">
+                <label class="form-check-label text-secondary text-xxs-custom" for="chk-hide-welcome">
+                    Jangan tampilkan pemberitahuan ini lagi
+                </label>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <button type="button" onclick="dismissWelcomeNotice(true)" class="btn btn-fm-primary btn-sm flex-fill py-2 rounded-3">
+                    Tautkan API Sekarang
+                </button>
+                <button type="button" onclick="dismissWelcomeNotice(false)" class="btn btn-light btn-sm py-2 px-3 rounded-3 fw-bold">
+                    Mulai Desain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside class="sidebar-panel d-flex flex-column justify-content-between p-3 p-lg-4">
+        <div class="d-flex flex-column gap-4">
+            <!-- Brand Header -->
+            <div class="d-flex align-items-center justify-content-between px-1">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="brand-logo-badge">F</div>
+                    <div>
+                        <div class="fw-bolder text-white lh-1" style="font-size: 1rem;">
+                            Feedmaker<span style="color: #9c88ff;">.</span>
+                        </div>
+                        <span class="text-uppercase text-secondary" style="font-size: 0.62rem; letter-spacing: 0.14em;">MasSa Studio</span>
+                    </div>
+                </div>
+                <button onclick="switchPage('generator')" class="btn btn-fm-primary btn-sm d-lg-none rounded-3 px-3">
+                    + Create
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <div>
+                <p class="d-none d-lg-block text-uppercase fw-bold text-secondary px-2 mb-2" style="font-size: 0.62rem; letter-spacing: 0.12em;">Creative Studio</p>
+                <nav class="d-flex flex-lg-column gap-1 overflow-auto pb-1 pb-lg-0">
+                    <button onclick="switchPage('dashboard')" data-nav="dashboard" class="nav-btn active">
+                        <i data-lucide="layout-dashboard" style="width:16px;height:16px;color:#9c88ff;"></i>
+                        <span>Dashboard (12 Engines)</span>
+                    </button>
+                    <button onclick="switchPage('generator')" data-nav="generator" class="nav-btn">
+                        <i data-lucide="sparkles" class="text-success" style="width:16px;height:16px;"></i>
+                        <span>AI Design Studio</span>
+                    </button>
+                    <button onclick="switchPage('brand')" data-nav="brand" class="nav-btn">
+                        <i data-lucide="palette" class="text-warning" style="width:16px;height:16px;"></i>
+                        <span>Brand Kit & API</span>
+                    </button>
+                    <button onclick="switchPage('projects')" data-nav="projects" class="nav-btn">
+                        <i data-lucide="folder-kanban" class="text-info" style="width:16px;height:16px;"></i>
+                        <span>My Designs</span>
+                    </button>
+                    <button onclick="switchPage('assets')" data-nav="assets" class="nav-btn">
+                        <i data-lucide="images" class="text-danger" style="width:16px;height:16px;"></i>
+                        <span>Asset Library</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Bottom Status Card -->
+        <div class="d-none d-lg-block rounded-4 p-3 border border-secondary-subtle" style="background-color: #22243b;">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2 text-success fw-bold" style="font-size: 0.68rem;">
+                    <span id="sidebar-status-dot" class="rounded-circle bg-success d-inline-block" style="width:8px;height:8px;"></span>
+                    <span id="sidebar-status-text">Gemini AI Ready</span>
+                </div>
+                <span id="sidebar-usage-badge" class="badge bg-dark text-info" style="font-size: 0.62rem;">0 req hari ini</span>
+            </div>
+            <p class="text-secondary mb-2" style="font-size: 0.68rem; line-height: 1.45;">
+                12 Engine aktif: Poster Komersial, Carousel, 9 Feed IG, Face Card, Menu F&B, Try-On & Storyboard.
+            </p>
+            <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm w-100 d-flex align-items-center justify-content-between text-light" style="font-size: 0.66rem;">
+                <span>Cek Sisa Kuota di AI Studio</span>
+                <span>↗</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+
+        <!-- Sticky Topbar -->
+        <header class="bg-white border-bottom px-3 px-sm-4 py-2 d-flex align-items-center justify-content-between sticky-top" style="height: 62px; z-index: 1030;">
+            <div class="d-flex align-items-center gap-2 text-xs-custom text-secondary">
+                <span>Workspace</span>
+                <span>/</span>
+                <b id="topbar-crumb" class="text-dark">Dashboard</b>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button onclick="loadDemoPreset()" class="btn btn-light btn-sm rounded-3 fw-semibold d-flex align-items-center gap-1 border" title="Isi Contoh Desain">
+                    <i data-lucide="wand-2" class="text-fm-purple" style="width:14px;height:14px;"></i>
+                    <span class="d-none d-sm-inline text-xs-custom">Contoh Desain</span>
+                </button>
+                <button onclick="switchPage('generator')" class="btn btn-fm-primary btn-sm rounded-3 px-3 d-flex align-items-center gap-1 shadow-xs">
+                    <i data-lucide="plus" style="width:15px;height:15px;"></i>
+                    <span class="text-xs-custom">Create Design</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== PAGE 1: DASHBOARD (12 ENGINES) ==================== -->
+        <main id="page-dashboard" class="container-fluid p-3 p-sm-4" style="max-width: 1440px;">
+            <!-- Persistent API & Privacy Info Banner -->
+            <div class="alert alert-light border border-primary-subtle rounded-4 p-3 mb-4 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3" style="background: linear-gradient(90deg, #eef2ff, #ffffff, #ecfdf5);">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="rounded-3 bg-fm-soft text-fm-purple d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                        <i data-lucide="info" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div class="text-xs-custom">
+                        <div class="fw-bolder text-dark">Info Penggunaan & Privasi Studio</div>
+                        <div class="text-secondary mt-1" style="font-size: 0.7rem;">
+                            Tautkan <b>Gemini API Key</b> Anda di menu <b>Brand Kit & API</b> agar aplikasi bekerja sempurna. Semua desain & aset tersimpan privat di perangkat Anda dan <b>tidak dapat dilihat oleh orang lain</b>.
+                        </div>
+                    </div>
+                </div>
+                <button onclick="switchPage('brand')" class="btn btn-fm-primary btn-sm rounded-3 px-3 flex-shrink-0 text-xs-custom">
+                    Atur API Key →
+                </button>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="text-uppercase fw-bolder text-fm-purple" style="font-size: 0.68rem; letter-spacing: 0.1em;">Feedmaker · MasSa Studio</span>
+                    <h1 class="h3 fw-bolder text-dark mt-1 mb-1">Pilih Engine Kreatif Anda</h1>
+                    <p class="text-secondary text-xs-custom mb-0">12 mode khusus dengan logika komposisi & hasil visual siap upload.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="bg-white border rounded-3 px-3 py-2 text-center">
+                        <span class="d-block text-uppercase fw-bold text-secondary" style="font-size: 0.6rem;">Desain Tersimpan</span>
+                        <strong id="stat-designs" class="fs-5 fw-bolder text-dark">0</strong>
+                    </div>
+                    <div class="bg-white border rounded-3 px-3 py-2 text-center">
+                        <span class="d-block text-uppercase fw-bold text-secondary" style="font-size: 0.6rem;">Aset Brand</span>
+                        <strong id="stat-assets" class="fs-5 fw-bolder text-dark">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12 Creative Engine Cards Grid -->
+            <div id="engines-grid" class="row g-3 mb-4">
+                <!-- Diisi via JavaScript -->
+            </div>
+
+            <!-- Recent Saved Designs -->
+            <div class="pt-2">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 fw-bold text-dark mb-0">Desain Terbaru Anda</h2>
+                    <button onclick="switchPage('projects')" class="btn btn-link btn-sm text-fm-purple fw-bold text-decoration-none p-0 text-xs-custom">Lihat semua →</button>
+                </div>
+                <div id="dashboard-recent-grid" class="row g-3"></div>
+            </div>
+        </main>
+
+        <!-- ==================== PAGE 2: AI DESIGN STUDIO (GENERATOR + CANVAS) ==================== -->
+        <main id="page-generator" class="d-none container-fluid p-3 p-sm-4" style="max-width: 1600px;">
+            <div class="row g-4 align-items-start">
+
+                <!-- LEFT PANEL: Brief & Engine Configuration (4 Columns) -->
+                <section class="col-12 col-lg-4">
+                    <div class="bg-white rounded-4 border shadow-xs p-4 d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center justify-content-between border-bottom pb-3">
+                            <div>
+                                <span id="studio-engine-code" class="badge bg-fm-soft text-fm-purple fw-bolder" style="font-size: 0.62rem;">ENGINE M1</span>
+                                <h2 id="studio-engine-title" class="h6 fw-bolder text-dark mt-1 mb-0">Design Grafis (Banner & Ads)</h2>
+                            </div>
+                            <button type="button" onclick="loadDemoPreset()" class="btn btn-link btn-sm text-fm-purple fw-bold p-0 text-xxs-custom">Isi Contoh</button>
+                        </div>
+
+                        <!-- Mode Selector Dropdown -->
+                        <div>
+                            <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Ganti Creative Engine (12 Mode)</label>
+                            <select id="select-engine" onchange="onEngineSelectChange(this.value)" class="form-select form-select-sm bg-light fw-semibold text-xs-custom rounded-3"></select>
+                        </div>
+
+                        <!-- Dynamic Engine Mode Hint -->
+                        <div id="engine-mode-banner" class="p-3 rounded-3 bg-fm-soft border border-primary-subtle text-xxs-custom text-dark">
+                            <strong>Mode M1 · Design Grafis:</strong> Menghasilkan poster iklan produk komersial siap upload lengkap dengan headline, badge fitur, dan pencahayaan studio.
+                        </div>
+
+                        <!-- Brand & Category -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label id="lbl-input-brand" class="form-label fw-bold text-secondary text-xxs-custom mb-1">Nama Brand / Subjek</label>
+                                <input type="text" id="input-brand" value="" placeholder="Nama usaha" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                            </div>
+                            <div class="col-6">
+                                <label id="lbl-input-category" class="form-label fw-bold text-secondary text-xxs-custom mb-1">Kategori / Tema</label>
+                                <select id="input-category" class="form-select form-select-sm bg-light fw-semibold text-xs-custom rounded-3">
+                                    <option value="Umum" selected>Umum</option>
+<option value="Skincare & Kecantikan">Skincare & Kecantikan</option>
+                                    <option value="F&B / Resto & Kopi">F&B / Resto & Kopi</option>
+                                    <option value="Percetakan & Packaging">Percetakan & Packaging</option>
+                                    <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
+                                    <option value="Perhiasan & Luxury">Perhiasan & Luxury</option>
+                                    <option value="Otomotif & Tech">Otomotif & Tech</option>
+                                    <option value="Interior & Jasa">Interior & Jasa</option>
+                                    <option value="Edukasi & Event">Edukasi & Event</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Headline -->
+                        <div>
+                            <label id="lbl-input-headline" class="form-label fw-bold text-secondary text-xxs-custom mb-1">Headline Utama</label>
+                            <input type="text" id="input-headline" value="" placeholder="Judul utama" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                        </div>
+
+                        <!-- 3 Feature Badges / Sub-items -->
+                        <div>
+                            <label id="lbl-input-features" class="form-label fw-bold text-secondary text-xxs-custom mb-1">3 Poin Keunggulan / Badge Fitur (Pisahkan dengan koma)</label>
+                            <input type="text" id="input-features" value="" placeholder="Isi keunggulan yang bisa Anda buktikan" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                        </div>
+
+                        <!-- Optional Price & CTA -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Harga / Badge Besar <span class="text-muted fw-normal">(Opsional)</span></label>
+                                <input type="text" id="input-price-badge" value="" placeholder="Contoh: Rp 75.000 / 70K" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Tombol CTA <span class="text-muted fw-normal">(Opsional)</span></label>
+                                <input type="text" id="input-cta" value="" placeholder="Kosongkan jika tanpa CTA" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                            </div>
+                        </div>
+
+                        <!-- Optional Contact / Social Footer Bar & Logo Position -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Footer Kontak / WA <span class="text-muted fw-normal">(Opsional)</span></label>
+                                <input type="text" id="input-footer-contact" value="" placeholder="Contoh: WA 08xx-xxxx-xxxx" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Posisi Logo</label>
+                                <select id="input-logo-pos" onchange="updateLogoPositionPreset(this.value)" class="form-select form-select-sm bg-light fw-semibold text-xs-custom rounded-3">
+                                    <option value="top-left">Pojok Kiri Atas</option>
+                                    <option value="top-center">Tengah Atas</option>
+                                    <option value="top-right">Pojok Kanan Atas</option>
+                                    <option value="none">Sembunyikan Logo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Visual Brief -->
+                        <div>
+                            <label id="lbl-input-brief" class="form-label fw-bold text-secondary text-xxs-custom mb-1">Detail Visual / Brief Konten</label>
+                            <textarea id="input-brief" rows="3" oninput="syncLiveCanvas()" class="form-control form-control-sm bg-light text-xs-custom rounded-3">Botol pipet serum sunscreen kaca frosted di atas batu marmer putih dengan daun hijau segar dan cahaya pagi lembut.</textarea>
+                        </div>
+
+                        <!-- STYLE CLONER: Upload Contoh Desain Sendiri -->
+                        <div class="upload-ref-zone p-3">
+                            <input type="file" id="upload-ref-style-input" accept="image/*" class="d-none" onchange="handleRefStyleUpload(event)">
+                            <label for="upload-ref-style-input" class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                                <div id="thumb-ref-style-box" class="rounded-3 bg-white border border-warning-subtle d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:42px;height:42px;">
+                                    <i data-lucide="copy-plus" class="text-warning" style="width:18px;height:18px;"></i>
+                                </div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <span class="d-block fw-bolder text-dark text-xxs-custom">Tiru Gaya dari File Desain Sendiri (Opsional)</span>
+                                    <span id="ref-style-status" class="d-block text-secondary text-break" style="font-size:0.64rem;">Upload contoh poster (misal: desain minuman) untuk diadaptasi ke brief Anda</span>
+                                </div>
+                            </label>
+                            <button type="button" id="btn-clear-ref-style" onclick="clearRefStyle()" class="d-none btn btn-warning btn-sm w-100 mt-2 py-1 fw-bold" style="font-size:0.65rem;">
+                                Hapus Referensi Desain
+                            </button>
+                        </div>
+
+                        <!-- Upload Product/Portrait & Brand Logo -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="upload-dropzone p-2 text-center h-100 d-flex flex-column justify-content-between">
+                                    <input type="file" id="upload-prod-input" accept="image/*" class="d-none" onchange="handleAssetUpload(event, 'product')">
+                                    <label for="upload-prod-input" class="d-flex flex-column align-items-center gap-1 mb-0" style="cursor:pointer;">
+                                        <div id="thumb-prod-box" class="rounded-3 bg-white border d-flex align-items-center justify-content-center overflow-hidden" style="width:36px;height:36px;">
+                                            <i data-lucide="package-plus" class="text-fm-purple" style="width:16px;height:16px;"></i>
+                                        </div>
+                                        <span id="lbl-upload-prod" class="fw-bold text-dark text-xxs-custom">Foto Produk / Subjek</span>
+                                        <span id="sub-upload-prod" class="text-muted" style="font-size:0.6rem;">Opsional (Produk Anda)</span>
+                                    </label>
+                                    <div id="prod-action-btns" class="d-none mt-2 d-flex gap-1">
+                                        <button type="button" id="btn-clean-bg" onclick="removeSimpleWhiteBg()" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold flex-fill py-0" style="font-size:0.6rem;">
+                                            Hapus BG
+                                        </button>
+                                        <button type="button" id="btn-clear-prod" onclick="clearUploadedProduct()" class="btn btn-sm btn-outline-danger fw-bold py-0 px-2" style="font-size:0.6rem;" title="Hapus Foto Produk">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="upload-dropzone p-2 text-center h-100 d-flex flex-column justify-content-between">
+                                    <input type="file" id="upload-logo-input" accept="image/*" class="d-none" onchange="handleAssetUpload(event, 'logo')">
+                                    <label for="upload-logo-input" class="d-flex flex-column align-items-center gap-1 mb-0" style="cursor:pointer;">
+                                        <div id="thumb-logo-box" class="rounded-3 bg-white border d-flex align-items-center justify-content-center overflow-hidden" style="width:36px;height:36px;">
+                                            <i data-lucide="award" class="text-success" style="width:16px;height:16px;"></i>
+                                        </div>
+                                        <span class="fw-bold text-dark text-xxs-custom">Upload Logo Brand</span>
+                                        <span class="text-muted" style="font-size:0.6rem;">PNG / JPG Transparan</span>
+                                    </label>
+                                    <button type="button" id="btn-clear-logo" onclick="clearUploadedLogo()" class="d-none btn btn-sm btn-outline-danger fw-bold w-100 mt-2 py-0" style="font-size:0.6rem;">Hapus Logo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Art Direction Style, Ratio & Brand Colors -->
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Gaya Desain</label>
+                                <select id="input-style" onchange="applyStylePreset(this.value)" class="form-select form-select-sm bg-light fw-semibold text-xxs-custom rounded-3">
+                                    <option value="editorial-light">Editorial Warm</option>
+                                    <option value="bold-printing">Bold Printing / 3D</option>
+                                    <option value="luxury-dark">Luxury Dark</option>
+                                    <option value="fresh-organic">Fresh Botanical</option>
+                                    <option value="bold-promo">Bold Campaign</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Rasio</label>
+                                <select id="input-ratio" onchange="changeCanvasAspect(this.value)" class="form-select form-select-sm bg-light fw-semibold text-xxs-custom rounded-3">
+                                    <option value="3:4" selected>3:4 / 4:5 Post</option>
+                                    <option value="1:1">1:1 Square</option>
+                                    <option value="9:16">9:16 Story</option>
+                                    <option value="16:9">16:9 YouTube</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label fw-bold text-secondary text-xxs-custom mb-1">Warna Brand</label>
+                                <div class="d-flex align-items-center justify-content-around bg-light border rounded-3 p-1">
+                                    <input type="color" id="input-primary-color" value="#f5f3ef" onchange="syncColors()" class="form-control form-control-color border-0 p-0 bg-transparent" style="width:24px;height:24px;">
+                                    <input type="color" id="input-accent-color" value="#10b981" onchange="syncColors()" class="form-control form-control-color border-0 p-0 bg-transparent" style="width:24px;height:24px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Toggle Full AI Commercial Poster -->
+                        <div class="d-flex align-items-center justify-content-between bg-light border rounded-3 px-3 py-2">
+                            <div>
+                                <span class="d-block fw-bold text-dark text-xs-custom">Full AI Commercial Poster</span>
+                                <span class="d-block text-secondary" style="font-size:0.65rem;">AI merender produk + tipografi + ikon badge utuh</span>
+                            </div>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" id="toggle-full-ai-poster" checked onchange="toggleFullAIPosterMode(this.checked)">
+                            </div>
+                        </div>
+
+                        <!-- Generate Action Button -->
+                        <button type="button" id="btn-run-ai" onclick="runCreativeEngine()" class="btn btn-fm-gradient w-100 py-2.5 rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2 text-xs-custom">
+                            <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+                            <span>Generate Desain & Copy AI</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- CENTER PANEL: Interactive HD Canvas & Multi-Board Output (5 Columns) -->
+                <section class="col-12 col-lg-5">
+                    <div class="bg-white rounded-4 border shadow-xs p-3 p-sm-4 d-flex flex-column align-items-center">
+                        
+                        <!-- View Mode Header -->
+                        <div class="w-100 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span id="canvas-size-badge" class="badge bg-light text-dark border fw-bold" style="font-size:0.68rem;">1080 × 1440 px</span>
+                                <span id="ai-status-pill" class="badge bg-success-subtle text-success fw-bold" style="font-size:0.68rem;">AI Ready</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <button onclick="resetFullWorkspace()" class="btn btn-light btn-sm border fw-semibold text-xxs-custom" title="Mulai kanvas kosong baru">Baru</button>
+                                <button onclick="resetCanvasPositions()" class="btn btn-light btn-sm border fw-semibold text-xxs-custom">Reset Posisi</button>
+                                <button onclick="saveProjectToStorage()" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold text-xxs-custom">Simpan</button>
+                            </div>
+                        </div>
+
+                        <!-- Switcher between Single Canvas & Multi-Board -->
+                        <div id="multi-board-tabs" class="d-none w-100 bg-light p-1 rounded-3 mb-3 row g-1 mx-0">
+                            <div class="col-6">
+                                <button type="button" id="tab-view-canvas" onclick="setOutputSubView('canvas')" class="btn btn-white btn-sm w-100 bg-white text-fm-purple fw-bold shadow-xs text-xxs-custom">
+                                    Kanvas HD Utama
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" id="tab-view-boards" onclick="setOutputSubView('boards')" class="btn btn-sm w-100 text-secondary fw-semibold text-xxs-custom">
+                                    Multi-Board & Simulasi IG
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Logo & Product Scale Quick Controls -->
+                        <div id="layer-scale-bar" class="d-none w-100 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-light border rounded-3 px-3 py-2 mb-3 text-xxs-custom">
+                            <div id="logo-scale-control" class="d-none d-flex align-items-center gap-2 flex-fill">
+                                <span class="fw-bold text-secondary flex-shrink-0">Ukuran Logo:</span>
+                                <input type="range" id="slider-logo-scale" min="0.4" max="2.2" step="0.1" value="1.0" oninput="updateLayerScale('logo', this.value)" class="form-range m-0">
+                            </div>
+                            <div id="prod-scale-control" class="d-none d-flex align-items-center gap-2 flex-fill">
+                                <span class="fw-bold text-secondary flex-shrink-0">Ukuran Produk:</span>
+                                <input type="range" id="slider-prod-scale" min="0.4" max="2.0" step="0.1" value="1.0" oninput="updateLayerScale('product', this.value)" class="form-range m-0">
+                            </div>
+                        </div>
+
+                        <!-- Canvas Viewport -->
+                        <div id="canvas-viewport-wrap" class="w-100 canvas-checker rounded-4 p-3 p-sm-4 d-flex flex-column align-items-center justify-content-center border position-relative" style="min-height: 380px;">
+                            <div id="canvas-loading-overlay" class="d-none position-absolute top-0 start-0 w-100 h-100 rounded-4 d-flex flex-column align-items-center justify-content-center text-white p-4 text-center" style="background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px); z-index: 20;">
+                                <div class="spinner-ring mb-3"></div>
+                                <p id="loading-step-label" class="fw-bold mb-1 text-xs-custom">Merender Desain Komersial AI...</p>
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="cancelRun()">Batalkan</button>
+                                <p class="text-light opacity-75 mb-0 text-xxs-custom">Menyusun foto produk, tipografi & badge fitur</p>
+                            </div>
+
+                            <!-- Carousel / Multi-Slide Quick Navigator Bar -->
+                            <div id="carousel-nav-bar" class="d-none w-100 d-flex align-items-center justify-content-between gap-2 bg-white border rounded-3 px-2 py-1 mb-3 shadow-xs" style="max-width: 420px;">
+                                <button type="button" onclick="navigateSlide(-1)" class="btn btn-light btn-sm fw-bold text-xxs-custom">
+                                    ◀ Prev
+                                </button>
+                                <div class="d-flex flex-column align-items-center">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span id="carousel-slide-counter" class="fw-bolder text-dark text-xxs-custom">Slide 1 / 5</span>
+                                        <button type="button" onclick="regenerateSingleActiveSlide()" title="Render ulang hanya slide ini" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold py-0 px-1" style="font-size:0.62rem;">
+                                            ↻ Ulangi
+                                        </button>
+                                    </div>
+                                    <div id="carousel-dots" class="d-flex align-items-center gap-1 mt-1"></div>
+                                </div>
+                                <button type="button" onclick="navigateSlide(1)" class="btn btn-fm-primary btn-sm fw-bold text-xxs-custom">
+                                    Next ▶
+                                </button>
+                            </div>
+
+                            <canvas id="studio-canvas" width="1080" height="1440" class="rounded-3"></canvas>
+                            <p id="canvas-tip-text" class="text-secondary mt-3 mb-0 text-center text-xxs-custom">Tip: Klik & geser langsung teks, logo, atau foto produk di atas kanvas.</p>
+                        </div>
+
+                        <!-- Magic Edit Prompt (Quick AI Revision Box) -->
+                        <div class="w-100 mt-3 bg-fm-soft border border-primary-subtle rounded-4 p-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="fw-bolder text-dark text-xxs-custom d-flex align-items-center gap-1">
+                                    <i data-lucide="wand-sparkles" class="text-fm-purple" style="width:14px;height:14px;"></i> Magic Edit — Revisi Desain dengan Perintah Singkat
+                                </span>
+                                <button type="button" id="btn-undo-magic" onclick="undoLastDesign()" class="d-none btn btn-light btn-sm border fw-bold py-0 px-2" style="font-size:0.64rem;">
+                                    ↩ Undo
+                                </button>
+                            </div>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" id="input-magic-edit" onkeydown="if(event.key==='Enter') runMagicEditRevision()" placeholder="Contoh: Buat latar lebih cerah, perbesar teks harga, ganti nuansa jadi hijau..." class="form-control bg-white text-xs-custom">
+                                <button type="button" id="btn-magic-edit" onclick="runMagicEditRevision()" class="btn btn-fm-primary fw-bold text-xs-custom">
+                                    Revisi AI
+                                </button>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <button type="button" onclick="applyQuickMagicChip('Buat latar belakang lebih cerah dan bersih')" class="btn btn-white btn-sm bg-white border text-fm-purple fw-semibold py-0 px-2" style="font-size:0.64rem;">✨ Lebih Cerah</button>
+                                <button type="button" onclick="applyQuickMagicChip('Perbesar ukuran objek produk utama agar lebih menonjol')" class="btn btn-white btn-sm bg-white border text-fm-purple fw-semibold py-0 px-2" style="font-size:0.64rem;">🔍 Perbesar Produk</button>
+                                <button type="button" onclick="applyQuickMagicChip('Buat tipografi headline dan harga jauh lebih tebal dan mencolok')" class="btn btn-white btn-sm bg-white border text-fm-purple fw-semibold py-0 px-2" style="font-size:0.64rem;">🔠 Teks Lebih Tegas</button>
+                                <button type="button" onclick="applyQuickMagicChip('Ubah pencahayaan menjadi lebih hangat dan mewah')" class="btn btn-white btn-sm bg-white border text-fm-purple fw-semibold py-0 px-2" style="font-size:0.64rem;">🌟 Nuansa Mewah</button>
+                            </div>
+                        </div>
+
+                        <!-- Multi-Board Viewport -->
+                        <div id="boards-viewport-wrap" class="d-none w-100 bg-dark rounded-4 p-3 text-white">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div>
+                                    <span id="boards-title" class="d-block fw-bold text-success text-xs-custom">Campaign Grid / Storyboard</span>
+                                    <span id="boards-subtitle" class="text-secondary" style="font-size:0.65rem;">Klik kartu untuk muat ke Kanvas HD</span>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" id="btn-board-mode-cards" onclick="setBoardDisplayMode('cards')" class="btn btn-fm-primary fw-bold" style="font-size:0.65rem;">Kartu</button>
+                                    <button type="button" id="btn-board-mode-ig-grid" onclick="setBoardDisplayMode('ig-grid')" class="btn btn-secondary fw-semibold" style="font-size:0.65rem;">IG 3×3 Grid</button>
+                                    <button type="button" id="btn-board-mode-ig-post" onclick="setBoardDisplayMode('ig-post')" class="btn btn-secondary fw-semibold" style="font-size:0.65rem;">IG Carousel</button>
+                                </div>
+                            </div>
+                            <div id="boards-grid-container" class="row g-2"></div>
+                        </div>
+
+                        <!-- Export Action Buttons -->
+                        <div class="w-100 row g-2 mt-3 pt-3 border-top mx-0">
+                            <div class="col-6 ps-0">
+                                <button onclick="downloadCanvasPNG()" class="btn btn-dark btn-sm w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 text-xs-custom">
+                                    <i data-lucide="download" style="width:15px;height:15px;"></i>
+                                    <span>Download PNG HD</span>
+                                </button>
+                            </div>
+                            <div class="col-6 pe-0">
+                                <button onclick="downloadCampaignZIP()" class="btn btn-success btn-sm w-100 py-2 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 text-xs-custom">
+                                    <i data-lucide="archive" style="width:15px;height:15px;"></i>
+                                    <span>Paket Desain (.ZIP)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT PANEL: Live Layer Editor & Copywriting Kit (3 Columns) -->
+                <section class="col-12 col-lg-3 d-flex flex-column gap-3">
+
+                    <!-- Full AI Mode Notice -->
+                    <div id="full-ai-editor-notice" class="bg-white rounded-4 border shadow-xs p-4">
+                        <div class="d-flex align-items-center gap-2 text-fm-purple mb-2">
+                            <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+                            <h3 class="fw-bolder text-uppercase mb-0 text-xs-custom">Mode Full AI Poster Aktif</h3>
+                        </div>
+                        <p class="text-secondary text-xs-custom mb-3" style="line-height: 1.55;">
+                            <b>Live Layer Editor</b> disembunyikan otomatis agar komposisi desain utuh yang sudah dibuat oleh AI tidak berubah atau tertimpa.
+                        </p>
+                        <button type="button" onclick="toggleFullAIPosterMode(false)" class="btn btn-light btn-sm w-100 border fw-bold rounded-3 text-xs-custom">
+                            Beralih ke Edit Layer Manual
+                        </button>
+                    </div>
+                    <!-- Live Layer Editor (Manual Canvas Mode with Full Sans-Serif Font Selector) -->
+                    <div id="live-layer-editor-card" class="d-none bg-white rounded-4 border shadow-xs p-4 d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-1">
+                            <h3 class="fw-bolder text-dark mb-0 text-xs-custom d-flex align-items-center gap-1">
+                                <i data-lucide="sliders" class="text-fm-purple" style="width:15px;height:15px;"></i> Live Layer Editor
+                            </h3>
+                            <button type="button" onclick="generateCleanBackgroundOnly()" class="btn btn-link btn-sm text-fm-purple fw-bold p-0 text-xxs-custom">Ganti BG Bersih</button>
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Badge Atas</label>
+                            <input type="text" id="edit-badge" value="FORMULASI DERMATOLOGIS TERUJI" oninput="updateCanvasFromEditor()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Teks Headline</label>
+                            <textarea id="edit-headline" rows="2" oninput="updateCanvasFromEditor()" class="form-control form-control-sm bg-light fw-bold text-xs-custom rounded-3"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Subheadline / Deskripsi</label>
+                            <textarea id="edit-subheadline" rows="2" oninput="updateCanvasFromEditor()" class="form-control form-control-sm bg-light text-xs-custom rounded-3"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">3 Poin Fitur (Pisah Koma)</label>
+                            <input type="text" id="edit-features" value="" placeholder="Isi keunggulan yang bisa Anda buktikan" oninput="updateCanvasFromEditor()" class="form-control form-control-sm bg-light fw-semibold text-xs-custom rounded-3">
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Tombol CTA (Kosongkan jika tanpa CTA)</label>
+                            <input type="text" id="edit-cta" value="" placeholder="Kosongkan jika tanpa tombol CTA" oninput="updateCanvasFromEditor()" class="form-control form-control-sm bg-light fw-bold text-xs-custom rounded-3">
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-7">
+                                <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Font Sans-Serif Kanvas</label>
+                                <select id="edit-font" onchange="updateCanvasFromEditor()" class="form-select form-select-sm bg-light fw-semibold text-xxs-custom rounded-3">
+                                    <optgroup label="Koleksi Sans-Serif Modern">
+                                        <option value="Plus Jakarta Sans" selected>Plus Jakarta Sans (Geometric)</option>
+                                        <option value="Inter">Inter (Clean UI Sans)</option>
+                                        <option value="Poppins">Poppins (Friendly Round Sans)</option>
+                                        <option value="Montserrat">Montserrat (Bold Promo Sans)</option>
+                                        <option value="DM Sans">DM Sans (Editorial Sans)</option>
+                                        <option value="Outfit">Outfit (Modern Brand Sans)</option>
+                                        <option value="Space Grotesk">Space Grotesk (Tech Sans)</option>
+                                        <option value="Bebas Neue">Bebas Neue (Condensed Poster)</option>
+                                    </optgroup>
+                                    <optgroup label="Klasik">
+                                        <option value="Playfair Display">Playfair Display (Serif)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label fw-semibold text-secondary text-xxs-custom mb-1">Warna Teks</label>
+                                <select id="edit-text-color" onchange="updateCanvasFromEditor()" class="form-select form-select-sm bg-light fw-semibold text-xxs-custom rounded-3">
+                                    <option value="#18202f">Gelap</option>
+                                    <option value="#ffffff">Putih</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between fw-semibold text-secondary text-xxs-custom mb-1">
+                                <span>Gelap Latar (Overlay)</span>
+                                <span id="lbl-overlay-pct">0%</span>
+                            </div>
+                            <input type="range" id="edit-overlay" min="0" max="80" value="0" oninput="updateCanvasFromEditor()" class="form-range m-0">
+                        </div>
+                    </div>
+
+                    <!-- AI Copywriting & Caption Kit -->
+                    <div class="bg-white rounded-4 border shadow-xs p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h3 class="fw-bolder text-dark mb-0 text-xs-custom d-flex align-items-center gap-1">
+                                <i data-lucide="pen-tool" class="text-success" style="width:15px;height:15px;"></i> M6 · Copywriting Kit
+                            </h3>
+                            <button onclick="copyCaptionClipboard()" class="btn btn-link btn-sm text-fm-purple fw-bold p-0 text-xxs-custom">Salin Semua</button>
+                        </div>
+                        <textarea id="output-caption" rows="5" class="form-control form-control-sm bg-light text-xs-custom rounded-3" style="line-height: 1.55;" placeholder="Caption akan muncul di sini"></textarea>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ==================== PAGE 3: BRAND KIT & API ==================== -->
+        <main id="page-brand" class="d-none container py-4" style="max-width: 780px;">
+            <div class="bg-white rounded-4 border shadow-xs p-4 p-sm-5">
+                <div class="border-bottom pb-3 mb-4">
+                    <span class="text-uppercase fw-bolder text-fm-purple" style="font-size: 0.65rem; letter-spacing: 0.1em;">Brand Identity & Connection</span>
+                    <h2 class="h4 fw-bolder text-dark mt-1 mb-1">Brand Kit & Pengaturan API</h2>
+                    <p class="text-secondary text-xs-custom mb-0">Simpan identitas brand default agar konsisten di semua mode desain.</p>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold text-dark text-xs-custom mb-1">Nama Brand Default</label>
+                        <input type="text" id="kit-brand-name" placeholder="Contoh: AuraSkin Lab" class="form-control form-control-sm bg-light fw-semibold py-2 rounded-3">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold text-dark text-xs-custom mb-1">Instagram / Website</label>
+                        <input type="text" id="kit-ig-handle" placeholder="@auraskin.id" class="form-control form-control-sm bg-light fw-semibold py-2 rounded-3">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-bold text-dark text-xs-custom mb-1">Warna Utama (Background)</label>
+                        <input type="color" id="kit-primary" value="#f5f3ef" class="form-control form-control-color w-100 rounded-3" style="height: 40px;">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-bold text-dark text-xs-custom mb-1">Warna Aksen (Headline & CTA)</label>
+                        <input type="color" id="kit-accent" value="#10b981" class="form-control form-control-color w-100 rounded-3" style="height: 40px;">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <label class="form-label fw-bold text-dark text-xs-custom mb-0">Gemini API Key <span class="text-muted fw-normal">(Opsional di luar Preview)</span></label>
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold border border-primary-subtle d-inline-flex align-items-center gap-1 text-xxs-custom">
+                            <i data-lucide="external-link" style="width:13px;height:13px;"></i>
+                            <span>Ambil API Key Gratis (Google AI Studio)</span>
+                        </a>
+                    </div>
+                    <div class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                        <div class="input-group input-group-sm flex-grow-1">
+                            <input type="password" id="kit-api-key" placeholder="Tempel kode API Key berawalan AIzaSy... di sini" class="form-control bg-light font-monospace py-2">
+                            <button type="button" onclick="toggleApiKeyVisibility()" title="Tampilkan / Sembunyikan API Key" class="btn btn-light border">
+                                <i data-lucide="eye" style="width:15px;height:15px;"></i>
+                            </button>
+                        </div>
+                        <button type="button" id="btn-test-api" onclick="testGeminiApiKey()" class="btn btn-light border btn-sm fw-bold px-3 py-2 flex-shrink-0 text-xs-custom">
+                            Tes Koneksi API
+                        </button>
+                    </div>
+                    <div id="api-test-feedback" class="d-none rounded-3 p-3 text-xs-custom fw-medium mb-3"></div>
+
+                    <!-- Usage & Free Tier Quota Tracker Box -->
+                    <div class="rounded-4 bg-light border p-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span id="quota-indicator-dot" class="rounded-circle bg-success d-inline-block" style="width:10px;height:10px;"></span>
+                                <span class="fw-bolder text-dark text-xs-custom">Monitor Penggunaan & Kuota Gratis</span>
+                            </div>
+                            <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-sm bg-white border text-fm-purple fw-bold d-inline-flex align-items-center gap-1 text-xxs-custom">
+                                <span>Lihat Grafik Kuota Resmi Google</span>
+                                <i data-lucide="external-link" style="width:12px;height:12px;"></i>
+                            </a>
+                        </div>
+                        <div class="row g-2 text-center mb-2">
+                            <div class="col-6 col-sm-4">
+                                <div class="bg-white rounded-3 border p-2">
+                                    <span class="d-block text-uppercase fw-bold text-secondary" style="font-size:0.6rem;">Request Hari Ini</span>
+                                    <strong id="usage-today-count" class="fs-6 fw-bolder text-dark">0x</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="bg-white rounded-3 border p-2">
+                                    <span class="d-block text-uppercase fw-bold text-secondary" style="font-size:0.6rem;">Status Limit</span>
+                                    <strong id="usage-quota-status" class="text-xs-custom fw-bolder text-success">Aman / Tersedia</strong>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="bg-white rounded-3 border p-2">
+                                    <span class="d-block text-uppercase fw-bold text-secondary" style="font-size:0.6rem;">Reset Harian</span>
+                                    <strong class="text-xs-custom fw-bolder text-dark">14:00 / 15:00 WIB</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-secondary mb-0 text-xxs-custom">
+                            Google tidak mengirimkan angka sisa kuota secara otomatis melalui API, sehingga penghitung di atas mencatat pemakaian perangkat ini hari ini dan mendeteksi otomatis jika limit gratis (429) tercapai.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button onclick="saveBrandKit()" class="btn btn-fm-primary btn-sm px-4 py-2 rounded-3 text-xs-custom">
+                        Simpan Brand Kit
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== PAGE 4: MY DESIGNS ==================== -->
+        <main id="page-projects" class="d-none container-fluid p-3 p-sm-4" style="max-width: 1440px;">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+                <div>
+                    <h1 class="h4 fw-bolder text-dark mb-1">My Designs</h1>
+                    <p class="text-secondary text-xs-custom mb-0">Semua poster dan campaign yang Anda simpan tersimpan lokal di browser ini.</p>
+                </div>
+                <input type="text" id="search-projects" oninput="renderSavedProjects()" placeholder="Cari desain tersimpan..." class="form-control form-control-sm bg-white rounded-3" style="max-width: 260px;">
+            </div>
+            <div id="all-projects-grid" class="row g-3"></div>
+        </main>
+
+        <!-- ==================== PAGE 5: ASSET LIBRARY ==================== -->
+        <main id="page-assets" class="d-none container-fluid p-3 p-sm-4" style="max-width: 1440px;">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+                <div>
+                    <h1 class="h4 fw-bolder text-dark mb-1">Asset Library</h1>
+                    <p class="text-secondary text-xs-custom mb-0">Kumpulan foto produk dan logo yang pernah Anda unggah.</p>
+                </div>
+                <label class="btn btn-fm-primary btn-sm rounded-3 px-3 d-inline-flex align-items-center gap-2 text-xs-custom" style="cursor:pointer; width: fit-content;">
+                    <i data-lucide="upload" style="width:15px;height:15px;"></i>
+                    <span>Upload Aset Baru</span>
+                    <input type="file" accept="image/*" multiple hidden onchange="handleBulkAssetUpload(event)">
+                </label>
+            </div>
+            <div id="all-assets-grid" class="row g-3"></div>
+        </main>
+    </div>
+
+    <!-- Floating Mobile Mini-Preview -->
+    <div id="mobile-floating-preview" class="d-none d-lg-none position-fixed bottom-0 start-0 m-3 bg-white p-1 rounded-3 shadow-lg border border-2 border-primary d-flex flex-column align-items-center" style="z-index: 1050;">
+        <img id="mobile-mini-preview-img" src="" alt="Live Preview" class="rounded-2 bg-light" style="width: 92px; height: 112px; object-fit: cover;">
+        <span class="fw-bolder text-fm-purple mt-1" style="font-size: 0.58rem;">LIVE PREVIEW</span>
+    </div>
+
+    <script>
+        // ==================== 12 CREATIVE ENGINES METADATA ====================
+        const ENGINES = [
+            { id: 'banner', code: 'M1', name: 'Design Grafis', desc: 'Brief produk → poster iklan komersial siap upload dengan tipografi & badge.', badge: 'Commercial Poster', icon: 'image', color: 'text-primary bg-primary-subtle' },
+            { id: 'carousel', code: 'M2', name: 'Carousel Feeds', desc: 'Alur cerita multi-slide dari Hook → Problem → Value → Proof → CTA.', badge: 'Multi-Slide Story', icon: 'layers', color: 'text-info bg-info-subtle' },
+            { id: 'grid9', code: 'M3', name: '9 Feed Konsisten', desc: 'Satu campaign, 9 feed IG serasi (hero, fitur, harga, testimoni, CTA).', badge: '3×3 IG Grid', icon: 'grid-3x3', color: 'text-warning bg-warning-subtle' },
+            { id: 'thumbnail', code: 'M4', name: 'YouTube Thumbnail', desc: 'Thumbnail 16:9 high-CTR dengan ekspresi subjek kuat & teks mencolok.', badge: '16:9 High-CTR', icon: 'play-square', color: 'text-danger bg-danger-subtle' },
+            { id: 'typography', code: 'M5', name: 'Typography Ads', desc: 'Ads tipografi editorial modern dengan hierarki huruf yang berkelas.', badge: 'Editorial Type', icon: 'type', color: 'text-fm-purple bg-fm-soft' },
+            { id: 'copy', code: 'M6', name: 'Copy Writing Kit', desc: 'Generate Hook, Body persuasi, CTA, dan hashtags sesuai konteks brand.', badge: 'Hook · Body · CTA', icon: 'pen-line', color: 'text-success bg-success-subtle' },
+            { id: 'facecard', code: 'M7', name: 'Face Card Analysis', desc: 'Upload portrait → 5 board analisa stylist: features, color, & style.', badge: '5 Personal Boards', icon: 'scan-face', color: 'text-danger bg-danger-subtle' },
+            { id: 'menu', code: 'M8', name: 'Menu F&B + Logo', desc: 'Layout menu restoran, kafe, & patisserie dengan tampilan menggugah.', badge: 'Cafe & Resto', icon: 'utensils', color: 'text-warning bg-warning-subtle' },
+            { id: 'logo', code: 'M9', name: 'Logo & Mockup', desc: 'Konsep logo brand & pratinjau langsung pada media promosi.', badge: 'Brand Identity', icon: 'hexagon', color: 'text-info bg-info-subtle' },
+            { id: 'tryon', code: 'M10', name: 'Try-On Produk', desc: 'Upload foto produk → visual pemakaian model berkonversi tinggi.', badge: 'Wear-Test Visual', icon: 'shirt', color: 'text-fm-purple bg-fm-soft' },
+            { id: 'review', code: 'M11', name: 'Review Produk', desc: 'Banner review high-converting dengan badge rating & social proof.', badge: 'Conversion Card', icon: 'star', color: 'text-warning bg-warning-subtle' },
+            { id: 'storyboard', code: 'M12', name: 'Video Storyboard', desc: 'Board adegan 16:9 scene-by-scene lengkap dengan VO & text overlay.', badge: '16:9 Scene Board', icon: 'clapperboard', color: 'text-primary bg-primary-subtle' }
+        ];
+
+        // ==================== DEMO PRESETS ====================
+        const DEMO_PRESETS = [
+            {
+                brand: 'Sinergi Grafika',
+                category: 'Percetakan & Packaging',
+                headline: 'PROMO X-BANNER FLEXY',
+                priceBadge: 'Start From Rp. 75.000',
+                features: 'Pengait Yang Kokoh, Tiang Bahan Premium, Cocok Indoor & Outdoor',
+                cta: '',
+                footerContact: 'IG: @Sinergi_PrintingOfficial | WA: 08 777 0808 134',
+                logoPos: 'top-left',
+                brief: 'Dua standing X-Banner full color (tampak depan promosi makanan dan tampak belakang rangka tiang X kokoh) dengan 4 ikon segi enam putih-oranye di sebelah kanan, angka harga Rp. 75.000 besar ber-outline oranye-putih di bawah, di atas latar biru cerah bersih.',
+                style: 'bold-printing',
+                primary: '#0284c7',
+                accent: '#f97316'
+            },
+            {
+                brand: 'Sinergi Grafika',
+                category: 'Percetakan & Packaging',
+                headline: 'PROMO X-BANNER 70K / PAKET',
+                priceBadge: '70K / PAKET',
+                features: 'Siap Pakai & Stand Kokoh, Cetak Rapi & Tajam, Bisa Jadi 1 Hari',
+                cta: 'PESAN SEKARANG 082133577735',
+                footerContact: 'Sudah termasuk MMT Medium + Stand PVC Kuat',
+                logoPos: 'top-center',
+                brief: 'Standing X-Banner promosi berwarna biru-magenta di sisi kiri dengan bingkai panel magenta cerah, di sisi kanan terdapat harga besar 70K / PAKET, 4 kotak keunggulan biru membulat (Siap Pakai, Cetak Rapi & Tajam, Stand Kokoh, Bisa Jadi 1 Hari), daftar cocok untuk UMKM/Event/Sekolah, di atas latar putih pastel lembut.',
+                style: 'bold-printing',
+                primary: '#ec4899',
+                accent: '#0ea5e9'
+            },
+            {
+                brand: 'Sinergi Grafika',
+                category: 'Percetakan & Packaging',
+                headline: 'Cetak KALENDER BERHADIAH LOGAM MULIA',
+                priceBadge: 'Harga Cetak mulai Seribuan',
+                features: 'Kalender Meja & Dinding, Full Color Tajam, Berhadiah Emas Batangan',
+                cta: '',
+                footerContact: 'IG: @sinergigrafika',
+                logoPos: 'top-center',
+                brief: 'Tipografi 3D bertumpuk warna magenta-oranye-biru dengan outline putih tebal di dalam bingkai trapesium merah muda, kotak kuning bertuliskan Harga Cetak mulai Seribuan, dikelilingi tumpukan kalender meja 2027, kalender dinding, dan kepingan emas batangan Fine Gold berkilau di atas latar ungu muda cerah.',
+                style: 'bold-printing',
+                primary: '#e11d48',
+                accent: '#f59e0b'
+            },
+            {
+                brand: 'IPB Press',
+                category: 'Percetakan & Packaging',
+                headline: 'PROMO SPESIAL CUSTOM KALENDER',
+                priceBadge: 'Start from 3,5k',
+                features: 'Start from 3.5k, Kualitas Terbaik, Custom Desainmu',
+                cta: '',
+                footerContact: 'IG: @ipbpress.official | ipbpress.com',
+                logoPos: 'top-center',
+                brief: 'Tiga kalender meja spiral full color berdiri di atas meja kayu hangat dengan latar hijau tua elegan, disertai tempelan kertas memo bertuliskan Start from 3.5k dan panah putih melengkung menunjuk keunggulan produk.',
+                style: 'bold-printing',
+                primary: '#064e3b',
+                accent: '#eab308'
+            },
+            {
+                brand: 'AuraSkin',
+                category: 'Skincare & Kecantikan',
+                headline: 'Kulit Kusam? Ini Penyebabnya',
+                priceBadge: '',
+                features: 'Kulit Kusam, Warna Tidak Merata, Noda Hitam',
+                cta: 'Geser untuk lihat solusinya',
+                footerContact: '',
+                logoPos: 'top-center',
+                brief: 'Model wanita Asia berwajah cerah memegang botol serum Vitamin C emas dengan irisan jeruk segar dan lingkaran detail tekstur kulit di sisi kiri.',
+                style: 'editorial-light',
+                primary: '#f5f3ef',
+                accent: '#ea580c'
+            }
+        ];
+
+        // ==================== APPLICATION STATE ====================
+        const canvas = document.getElementById('studio-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const state = {
+            engineId: 'banner',
+            ratio: '3:4',
+            primaryColor: '#f5f3ef',
+            accentColor: '#10b981',
+            textColor: '#18202f',
+            fontFamily: 'Plus Jakarta Sans',
+            overlayPct: 0,
+            badge: '',
+            headline: 'Judul Promo Anda',
+            subheadline: '',
+            priceBadge: '',
+            features: [],
+            cta: '',
+            footerContact: '',
+            brandName: 'Nama Usaha',
+            isFullAIPoster: false,
+            hasFullAIPosterAsset: false,
+            bgImageObj: null,
+            refStyleBase64: null,
+            refStyleMime: null,
+            productImg: null,
+            productBase64: null,
+            productMime: null,
+            logoImg: null,
+            logoBase64: null,
+            logoMime: null,
+            logoPreset: 'top-left',
+            logoPos: { x: 150, y: 85, scale: 1.0 },
+            productPos: { x: 280, y: 560, scale: 1.0 },
+            textPos: { x: 540, y: 185 },
+            draggingTarget: null,
+            boards: [],
+            boardImages: [],
+            boardFull: [],
+            activeBoardIdx: 0,
+            boardDisplayMode: 'cards',
+            igMockupSlideIdx: 0,
+            undoHistory: [],
+            projects: JSON.parse(localStorage.getItem('fm_studio_projects_v2') || '[]'),
+            assets: JSON.parse(localStorage.getItem('fm_studio_assets_v2') || '[]'),
+            brandKit: JSON.parse(localStorage.getItem('fm_studio_brandkit_v2') || '{}')
+        };
+        // ==================== TOAST HELPER ====================
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const styles = {
+                info: 'bg-dark text-white border-secondary',
+                success: 'bg-success text-white border-success',
+                error: 'bg-danger text-white border-danger'
+            };
+            el.className = `px-3 py-2 rounded-3 border shadow text-xs-custom fw-semibold ${styles[type] || styles.info}`;
+            el.style.pointerEvents = 'auto';
+            el.style.transition = 'opacity 0.3s ease';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== NAVIGATION & INITIALIZATION ====================
+        function switchPage(pageId) {
+            ['dashboard', 'generator', 'brand', 'projects', 'assets'].forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('d-none');
+            });
+            document.getElementById(`page-${pageId}`).classList.remove('d-none');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.nav === pageId);
+            });
+
+            const titles = {
+                dashboard: 'Dashboard',
+                generator: 'AI Design Studio',
+                brand: 'Brand Kit & API',
+                projects: 'My Designs',
+                assets: 'Asset Library'
+            };
+            document.getElementById('topbar-crumb').textContent = titles[pageId] || pageId;
+
+            if (pageId === 'projects') renderSavedProjects();
+            if (pageId === 'assets') renderAssetsLibrary();
+            if (pageId === 'generator') renderCanvas();
+        }
+
+        function initEnginesUI() {
+            const grid = document.getElementById('engines-grid');
+            const select = document.getElementById('select-engine');
+
+            grid.innerHTML = ENGINES.map(eng => `
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div onclick="openEngineInStudio('${eng.id}')" class="card engine-card bg-white h-100 p-3 shadow-xs">
+                        <div class="card-body p-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="rounded-3 ${eng.color} d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                        <i data-lucide="${eng.icon}" style="width:18px;height:18px;"></i>
+                                    </div>
+                                    <span class="fw-bolder text-secondary" style="font-size:0.65rem;">${eng.code}</span>
+                                </div>
+                                <h3 class="h6 fw-bolder text-dark mb-1">${eng.name}</h3>
+                                <p class="text-secondary text-xs-custom mb-0" style="line-height: 1.45;">${eng.desc}</p>
+                            </div>
+                            <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between">
+                                <span class="fw-bold text-fm-purple" style="font-size:0.65rem;">${eng.badge}</span>
+                                <span class="fw-bold text-dark text-xxs-custom">Buka →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            select.innerHTML = ENGINES.map(eng => `
+                <option value="${eng.id}">${eng.code} · ${eng.name}</option>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openEngineInStudio(engineId) {
+            document.getElementById('select-engine').value = engineId;
+            onEngineSelectChange(engineId);
+            switchPage('generator');
+        }
+
+        let currentDemoIdx = 0;
+        function loadDemoPreset() {
+            const p = DEMO_PRESETS[currentDemoIdx % DEMO_PRESETS.length];
+            currentDemoIdx++;
+
+            document.getElementById('select-engine').value = 'banner';
+            onEngineSelectChange('banner');
+
+            document.getElementById('input-brand').value = p.brand;
+            document.getElementById('input-category').value = p.category;
+            document.getElementById('input-headline').value = p.headline;
+            document.getElementById('input-price-badge').value = p.priceBadge || '';
+            document.getElementById('input-features').value = p.features;
+            document.getElementById('input-cta').value = p.cta || '';
+            document.getElementById('input-footer-contact').value = p.footerContact || '';
+            document.getElementById('input-logo-pos').value = p.logoPos || 'top-left';
+            document.getElementById('input-brief').value = p.brief;
+            document.getElementById('input-style').value = p.style;
+
+            applyStylePreset(p.style);
+            state.primaryColor = p.primary;
+            state.accentColor = p.accent;
+            document.getElementById('input-primary-color').value = p.primary;
+            document.getElementById('input-accent-color').value = p.accent;
+
+            state.bgImageObj = null;
+            state.isFullAIPoster = false;
+            state.boards = [];
+            state.boardImages = [];
+            state.boardFull = [];
+            state.activeBoardIdx = 0;
+            updateCarouselNavigatorUI();
+            updateLogoPositionPreset(p.logoPos || 'top-left', false);
+            syncLiveCanvas();
+            switchPage('generator');
+            showToast(`Contoh "${esc(p.brand)}" dimuat di M1! Klik Generate Desain & Copy AI.`, 'success');
+        }
+
+        function onEngineSelectChange(engineId) {
+            state.engineId = engineId;
+            const eng = ENGINES.find(e => e.id === engineId) || ENGINES[0];
+
+            document.getElementById('studio-engine-code').textContent = `ENGINE ${eng.code}`;
+            document.getElementById('studio-engine-title').textContent = `${eng.name} (${eng.badge})`;
+            document.getElementById('engine-mode-banner').innerHTML = `<strong>Mode ${eng.code} · ${eng.name}:</strong> ${eng.desc}`;
+
+            const lblBrand = document.getElementById('lbl-input-brand');
+            const lblFeat = document.getElementById('lbl-input-features');
+            const lblUpload = document.getElementById('lbl-upload-prod');
+            const subUpload = document.getElementById('sub-upload-prod');
+
+            if (engineId === 'facecard') {
+                lblBrand.textContent = 'Nama Klien / Model';
+                lblFeat.textContent = 'Fokus Analisa (Pisah Koma)';
+                lblUpload.textContent = 'Foto Portrait Wajah';
+                subUpload.textContent = 'Wajib / Disarankan';
+            } else if (engineId === 'menu') {
+                lblBrand.textContent = 'Nama Resto / Kafe';
+                lblFeat.textContent = '3 Daftar Menu & Harga (Pisah Koma)';
+                lblUpload.textContent = 'Foto Makanan / Minuman';
+                subUpload.textContent = 'Opsional';
+            } else if (engineId === 'tryon') {
+                lblBrand.textContent = 'Nama Brand Fashion / Produk';
+                lblFeat.textContent = 'Keunggulan Bahan / Fit';
+                lblUpload.textContent = 'Foto Produk / Baju';
+                subUpload.textContent = 'Dipakai Model AI';
+            } else {
+                lblBrand.textContent = 'Nama Brand / Subjek';
+                lblFeat.textContent = '3 Poin Keunggulan / Badge Fitur (Pisahkan dengan koma)';
+                lblUpload.textContent = 'Foto Produk / Subjek';
+                subUpload.textContent = 'Opsional (Produk Anda)';
+            }
+
+            const engineDefaults = {
+                banner: { badge: 'PROMO COMMERCIAL', features: '' },
+                carousel: { badge: 'SWIPE UNTUK DETAIL →', features: 'Slide 1 Hook, Solusi Praktis, Promo Terbatas' },
+                grid9: { badge: 'CAMPAIGN 9 FEED IG', features: 'Hero Product, Fitur Utama, Testimoni Real' },
+                thumbnail: { badge: 'WAJIB TONTON 2026', features: 'Studi Kasus Nyata, Rahasia Terbongkar, Gratis Template' },
+                typography: { badge: 'EDITORIAL TYPOGRAPHY', features: 'Bold Hierarchy, High Contrast, Modern Grid' },
+                copy: { badge: 'HIGH-CONVERTING COPY', features: 'Scroll-Stopping Hook, Emotional Value, Persuasif' },
+                facecard: { badge: 'FACE CARD ANALYSIS · STYLIST', features: 'Face Shape & Features, Personal Color Palette, Wardrobe Silhouette' },
+                menu: { badge: 'SIGNATURE MENU · HALAL', features: 'Es Kopi Gula Aren · 28K, Butter Croissant · 32K, Matcha Latte · 30K' },
+                logo: { badge: 'BRAND IDENTITY & MOCKUP', features: 'Packaging Box, Kaos Merchandise, Tote Bag Brand' },
+                tryon: { badge: 'AI TRY-ON & WEAR-TEST', features: 'Real Model Fit, Bahan Premium, Siap Kirim Hari Ini' },
+                review: { badge: 'ULASAN PELANGGAN', features: '' },
+                storyboard: { badge: 'VIDEO STORYBOARD 16:9', features: 'Scene 1 Hook (0-3s), Demo Produk (4-15s), Closing (16-25s)' }
+            };
+
+            const cur = document.getElementById('input-features').value.trim();
+            const untouched = !cur || Object.values(engineDefaults).some(d => d.features === cur);
+            if (engineDefaults[engineId] && untouched) {
+                state.badge = engineDefaults[engineId].badge;
+                state.features = engineDefaults[engineId].features.split(',').map(s => s.trim()).filter(Boolean);
+                document.getElementById('edit-badge').value = state.badge;
+                document.getElementById('input-features').value = engineDefaults[engineId].features;
+                document.getElementById('edit-features').value = engineDefaults[engineId].features;
+            }
+
+            const multiTabs = document.getElementById('multi-board-tabs');
+            const navBar = document.getElementById('carousel-nav-bar');
+            const multiIds = ['grid9', 'carousel', 'copy', 'facecard', 'logo', 'storyboard'];
+            if (multiIds.includes(engineId)) {
+                multiTabs.classList.remove('d-none');
+            } else {
+                state.boards = [];
+                state.boardImages = [];
+                state.boardFull = [];
+                state.activeBoardIdx = 0;
+                multiTabs.classList.add('d-none');
+                if (navBar) navBar.classList.add('d-none');
+                setOutputSubView('canvas');
+            }
+
+            if (engineId === 'thumbnail' || engineId === 'storyboard') {
+                document.getElementById('input-ratio').value = '16:9';
+                changeCanvasAspect('16:9');
+            } else {
+                renderCanvas();
+            }
+        }
+        function clearUploadedLogo() {
+            state.logoImg = null;
+            state.logoBase64 = null;
+            state.logoMime = null;
+            document.getElementById('upload-logo-input').value = '';
+            document.getElementById('thumb-logo-box').innerHTML = `<i data-lucide="award" class="text-success" style="width:16px;height:16px;"></i>`;
+            document.getElementById('btn-clear-logo').classList.add('d-none');
+            updateScaleControlsVisibility();
+            if (window.lucide) lucide.createIcons();
+            renderCanvas();
+        }
+
+        function clearUploadedProduct() {
+            state.productImg = null;
+            state.productBase64 = null;
+            state.productMime = null;
+            document.getElementById('upload-prod-input').value = '';
+            document.getElementById('thumb-prod-box').innerHTML = `<i data-lucide="package-plus" class="text-fm-purple" style="width:16px;height:16px;"></i>`;
+            const actBtns = document.getElementById('prod-action-btns');
+            if (actBtns) actBtns.classList.add('d-none');
+            updateScaleControlsVisibility();
+            if (window.lucide) lucide.createIcons();
+            renderCanvas();
+            showToast('Foto produk dihapus dari studio.', 'info');
+        }
+
+        function updateLayerScale(target, val) {
+            const scaleVal = parseFloat(val) || 1.0;
+            if (target === 'logo') {
+                state.logoPos.scale = scaleVal;
+            } else if (target === 'product') {
+                state.productPos.scale = scaleVal;
+            }
+            renderCanvas();
+        }
+
+        function updateScaleControlsVisibility() {
+            const bar = document.getElementById('layer-scale-bar');
+            const logoCtrl = document.getElementById('logo-scale-control');
+            const prodCtrl = document.getElementById('prod-scale-control');
+            if (!bar || !logoCtrl || !prodCtrl) return;
+
+            const showLogo = Boolean(state.logoImg && state.logoPreset !== 'none');
+            const showProd = Boolean(state.productImg && !state.isFullAIPoster);
+
+            logoCtrl.classList.toggle('d-none', !showLogo);
+            prodCtrl.classList.toggle('d-none', !showProd);
+            bar.classList.toggle('d-none', !(showLogo || showProd));
+        }
+
+        function updateLogoPositionPreset(preset, shouldRender = true) {
+            state.logoPreset = preset;
+            const W = canvas.width;
+            if (preset === 'top-left') state.logoPos = { ...state.logoPos, x: 150, y: 85 };
+            else if (preset === 'top-center') state.logoPos = { ...state.logoPos, x: Math.round(W / 2), y: 85 };
+            else if (preset === 'top-right') state.logoPos = { ...state.logoPos, x: W - 150, y: 85 };
+            updateScaleControlsVisibility();
+            if (shouldRender) renderCanvas();
+        }
+
+        function syncLiveCanvas() {
+            state.brandName = document.getElementById('input-brand').value.trim() || 'Brand';
+            state.headline = document.getElementById('input-headline').value.trim() || 'Headline Utama';
+            state.priceBadge = document.getElementById('input-price-badge').value.trim();
+            state.cta = document.getElementById('input-cta').value.trim();
+            state.footerContact = document.getElementById('input-footer-contact').value.trim();
+            const rawFeat = document.getElementById('input-features').value;
+            state.features = rawFeat.split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+
+            document.getElementById('edit-headline').value = state.headline;
+            document.getElementById('edit-features').value = rawFeat;
+            document.getElementById('edit-cta').value = state.cta;
+            renderCanvas();
+        }
+
+        function toggleFullAIPosterMode(isFull) {
+            state.isFullAIPoster = isFull;
+            document.getElementById('toggle-full-ai-poster').checked = isFull;
+            const notice = document.getElementById('full-ai-editor-notice');
+            const editor = document.getElementById('live-layer-editor-card');
+            if (isFull) {
+                notice.classList.remove('d-none');
+                editor.classList.add('d-none');
+            } else {
+                notice.classList.add('d-none');
+                editor.classList.remove('d-none');
+            }
+            renderCanvas();
+        }
+
+        function updateCanvasFromEditor() {
+            state.badge = document.getElementById('edit-badge').value;
+            state.headline = document.getElementById('edit-headline').value;
+            state.subheadline = document.getElementById('edit-subheadline').value;
+            state.features = document.getElementById('edit-features').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 4);
+            state.cta = document.getElementById('edit-cta').value.trim();
+            state.fontFamily = document.getElementById('edit-font').value;
+            state.textColor = document.getElementById('edit-text-color').value;
+            state.overlayPct = parseInt(document.getElementById('edit-overlay').value || '0', 10);
+            document.getElementById('lbl-overlay-pct').textContent = `${state.overlayPct}%`;
+
+            document.getElementById('input-headline').value = state.headline;
+            document.getElementById('input-cta').value = state.cta;
+            renderCanvas();
+
+            const mobileFloat = document.getElementById('mobile-floating-preview');
+            const mobileImg = document.getElementById('mobile-mini-preview-img');
+            if (mobileFloat && mobileImg && window.innerWidth < 992) {
+                mobileImg.src = canvas.toDataURL('image/jpeg', 0.6);
+                mobileFloat.classList.remove('d-none');
+                clearTimeout(window._miniPreviewTimer);
+                window._miniPreviewTimer = setTimeout(() => {
+                    mobileFloat.classList.add('d-none');
+                }, 2600);
+            }
+        }
+
+        function syncColors() {
+            state.primaryColor = document.getElementById('input-primary-color').value;
+            state.accentColor = document.getElementById('input-accent-color').value;
+            renderCanvas();
+        }
+
+        function applyStylePreset(styleId) {
+            const presets = {
+                'editorial-light': { primary: '#f5f3ef', accent: '#10b981', text: '#18202f', font: 'Plus Jakarta Sans' },
+                'bold-printing': { primary: '#0284c7', accent: '#f97316', text: '#ffffff', font: 'Montserrat' },
+                'luxury-dark': { primary: '#12131a', accent: '#d4af37', text: '#ffffff', font: 'Playfair Display' },
+                'fresh-organic': { primary: '#ecfdf5', accent: '#059669', text: '#064e3b', font: 'Poppins' },
+                'bold-promo': { primary: '#1e1b4b', accent: '#f43f5e', text: '#ffffff', font: 'Outfit' }
+            };
+            const p = presets[styleId];
+            if (!p) return;
+            state.primaryColor = p.primary;
+            state.accentColor = p.accent;
+            state.textColor = p.text;
+            state.fontFamily = p.font;
+
+            document.getElementById('input-primary-color').value = p.primary;
+            document.getElementById('input-accent-color').value = p.accent;
+            document.getElementById('edit-text-color').value = p.text;
+            document.getElementById('edit-font').value = p.font;
+            renderCanvas();
+        }
+
+        function changeCanvasAspect(ratio) {
+            state.ratio = ratio;
+            const dims = {
+                '1:1': [1080, 1080],
+                '3:4': [1080, 1440],
+                '9:16': [1080, 1920],
+                '16:9': [1920, 1080]
+            };
+            const [w, h] = dims[ratio] || [1080, 1440];
+            canvas.width = w;
+            canvas.height = h;
+            document.getElementById('canvas-size-badge').textContent = `${w} × ${h} px`;
+            document.getElementById('input-ratio').value = ratio;
+            resetCanvasPositions(false);
+            renderCanvas();
+        }
+
+        function resetCanvasPositions(notify = true) {
+            const W = canvas.width;
+            const H = canvas.height;
+            updateLogoPositionPreset(state.logoPreset || 'top-left', false);
+            state.productPos = { x: Math.round(W * 0.27), y: Math.round(H * 0.56), scale: 1.0 };
+            state.textPos = { x: Math.round(W * 0.54), y: Math.round(H * 0.16) };
+            const sLogo = document.getElementById('slider-logo-scale');
+            const sProd = document.getElementById('slider-prod-scale');
+            if (sLogo) sLogo.value = '1.0';
+            if (sProd) sProd.value = '1.0';
+            renderCanvas();
+            if (notify) showToast('Posisi elemen kanvas direset!', 'info');
+        }
+
+        function resetFullWorkspace() {
+            state.bgImageObj = null;
+            state.isFullAIPoster = false;
+            state.hasFullAIPosterAsset = false;
+            state.boards = [];
+            state.boardImages = [];
+            state.boardFull = [];
+            state.activeBoardIdx = 0;
+            updateCarouselNavigatorUI();
+            setOutputSubView('canvas');
+            resetCanvasPositions(false);
+            document.getElementById('ai-status-pill').textContent = 'Kanvas Baru';
+            showToast('Kanvas dibersihkan untuk desain baru!', 'info');
+        }
+
+        function pushUndoSnapshot() {
+            try {
+                const snapDataUrl = canvas.toDataURL('image/png');
+                state.undoHistory.push({
+                    dataUrl: snapDataUrl,
+                    isFullAIPoster: state.isFullAIPoster,
+                    boardIdx: state.activeBoardIdx
+                });
+                if (state.undoHistory.length > 5) state.undoHistory.shift();
+                const undoBtn = document.getElementById('btn-undo-magic');
+                if (undoBtn) undoBtn.classList.remove('d-none');
+            } catch (_) {}
+        }
+
+        async function undoLastDesign() {
+            if (!state.undoHistory || state.undoHistory.length === 0) return;
+            const prev = state.undoHistory.pop();
+            const img = await loadImageAsync(prev.dataUrl);
+            state.bgImageObj = img;
+            state.isFullAIPoster = prev.isFullAIPoster;
+            if (state.boards && state.boards.length > 1 && typeof prev.boardIdx === 'number') {
+                state.boardImages[prev.boardIdx] = img;
+                const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+                renderBoardsGrid(eng, state.boards);
+            }
+            const undoBtn = document.getElementById('btn-undo-magic');
+            if (undoBtn && state.undoHistory.length === 0) {
+                undoBtn.classList.add('d-none');
+            }
+            renderCanvas();
+            showToast('Dikembalikan ke versi desain sebelumnya!', 'info');
+        }
+
+        function applyQuickMagicChip(text) {
+            const input = document.getElementById('input-magic-edit');
+            if (input) {
+                input.value = text;
+                runMagicEditRevision();
+            }
+        }
+
+        async function runMagicEditRevision() {
+            newRun();
+            const input = document.getElementById('input-magic-edit');
+            const instruction = (input ? input.value : '').trim();
+            if (!instruction) {
+                showToast('Ketik perintah revisi terlebih dahulu (misal: Buat latar lebih cerah).', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-magic-edit');
+            const loader = document.getElementById('canvas-loading-overlay');
+            const stepLabel = document.getElementById('loading-step-label');
+            const statusPill = document.getElementById('ai-status-pill');
+
+            pushUndoSnapshot();
+            const currentCanvasDataUrl = canvas.toDataURL('image/png');
+
+            if (btn) btn.disabled = true;
+            loader.classList.remove('d-none');
+            stepLabel.textContent = `Menerapkan Revisi: "${instruction}"...`;
+            statusPill.textContent = 'Revising...';
+
+            try {
+                const apiKey = getActiveApiKey();
+                
+                const mime = currentCanvasDataUrl.split(';')[0].split(':')[1] || 'image/png';
+                const b64 = currentCanvasDataUrl.split(',')[1];
+
+                const editPrompt = `Edit the attached commercial design poster according to this specific user revision request: "${instruction}".
+Keep the overall brand identity ("${state.brandName}"), product subject, and Indonesian text legible and intact unless explicitly asked to change them.
+Output ONLY the updated full-bleed commercial poster without any UI borders or frames.`;
+
+                const parts = [
+                    { text: editPrompt },
+                    { inlineData: { mimeType: mime, data: b64 } }
+                ];
+
+                if (state.productBase64 && state.productMime) {
+                    parts.push({ inlineData: { mimeType: state.productMime, data: state.productBase64 } });
+                }
+
+                const payload = {
+                    contents: [{ parts }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: {
+                            aspectRatio: state.ratio || '3:4'
+                        }
+                    }
+                };
+
+                const data = await fetchImage({
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                    body: JSON.stringify(payload)
+                });
+
+                const resParts = data?.candidates?.[0]?.content?.parts || [];
+                const imgPart = resParts.find(p => p.inlineData && p.inlineData.data);
+                if (!imgPart) throw new Error('Tidak ada gambar hasil revisi.');
+
+                const revisedUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+                const revisedImg = await loadImageAsync(revisedUrl);
+
+                state.bgImageObj = revisedImg;
+                state.isFullAIPoster = true;
+                state.hasFullAIPosterAsset = true;
+                toggleFullAIPosterMode(true);
+
+                if (state.boards && state.boards.length > 1) {
+                    state.boardImages[state.activeBoardIdx] = revisedImg;
+                    const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+                    renderBoardsGrid(eng, state.boards);
+                }
+
+                renderCanvas();
+                if (input) input.value = '';
+                statusPill.textContent = 'Revised AI';
+                showToast('Revisi desain AI berhasil diterapkan!', 'success');
+            } catch (err) {
+                console.error(err);
+                statusPill.textContent = 'Revision Failed';
+                showToast('Gagal menerapkan revisi AI. Coba perintah lain.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+                loader.classList.add('d-none');
+            }
+        }
+        // ==================== FILE UPLOADS (STYLE CLONER, PRODUCT, LOGO) ====================
+        function compressImageDataURL(dataUrl, mimeType, maxSide = 1280, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(img.width * scale));
+                    c.height = Math.max(1, Math.round(img.height * scale));
+                    const x = c.getContext('2d');
+                    x.drawImage(img, 0, 0, c.width, c.height);
+                    const keepPng = mimeType === 'image/png';
+                    resolve(keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => reject(new Error('Gambar tidak bisa dibaca.'));
+                img.src = dataUrl;
+            });
+        }
+
+        function readImageFileCompressed(file, maxSide = 1280) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                reader.onload = async ev => {
+                    try {
+                        resolve(await compressImageDataURL(ev.target.result, file.type, maxSide));
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleRefStyleUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readImageFileCompressed(file, 1024);
+                state.refStyleBase64 = dataUrl.split(',')[1];
+                state.refStyleMime = dataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+                document.getElementById('thumb-ref-style-box').innerHTML = `<img src="${dataUrl}" class="w-100 h-100 object-fit-cover">`;
+                document.getElementById('ref-style-status').textContent = `Referensi aktif: ${file.name}`;
+                document.getElementById('btn-clear-ref-style').classList.remove('d-none');
+                showToast('Referensi desain dimuat! AI akan meniru tata letaknya.', 'success');
+            } catch (err) {
+                showToast('Gagal memuat gambar referensi. Coba file lain.', 'error');
+            }
+        }
+
+        function clearRefStyle() {
+            state.refStyleBase64 = null;
+            state.refStyleMime = null;
+            document.getElementById('upload-ref-style-input').value = '';
+            document.getElementById('thumb-ref-style-box').innerHTML = `<i data-lucide="copy-plus" class="text-warning" style="width:18px;height:18px;"></i>`;
+            document.getElementById('ref-style-status').textContent = 'Upload contoh poster (misal: desain minuman) untuk diadaptasi ke brief Anda';
+            document.getElementById('btn-clear-ref-style').classList.add('d-none');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function handleAssetUpload(e, target) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readImageFileCompressed(file, 1280);
+                saveAssetToLibrary(file.name, dataUrl);
+                const img = await loadImageAsync(dataUrl);
+                if (target === 'product') {
+                    state.productImg = img;
+                    state.productBase64 = dataUrl.split(',')[1];
+                    state.productMime = dataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+                    document.getElementById('thumb-prod-box').innerHTML = `<img src="${dataUrl}" class="w-100 h-100 object-fit-contain">`;
+                    const actBtns = document.getElementById('prod-action-btns');
+                    if (actBtns) actBtns.classList.remove('d-none');
+                    showToast('Foto produk/subjek berhasil dipasang!', 'success');
+                } else {
+                    state.logoImg = img;
+                    state.logoBase64 = dataUrl.split(',')[1];
+                    state.logoMime = dataUrl.split(';')[0].split(':')[1] || 'image/png';
+                    document.getElementById('thumb-logo-box').innerHTML = `<img src="${dataUrl}" class="w-100 h-100 object-fit-contain">`;
+                    document.getElementById('btn-clear-logo').classList.remove('d-none');
+                    updateLogoPositionPreset(state.logoPreset || 'top-left', false);
+                    showToast('Logo brand berhasil dipasang di desain!', 'success');
+                }
+                updateScaleControlsVisibility();
+                renderCanvas();
+            } catch (err) {
+                showToast('Gagal memuat gambar. Coba file lain.', 'error');
+            }
+        }
+
+        function removeSimpleWhiteBg() {
+            if (!state.productImg) return;
+            const c = document.createElement('canvas');
+            c.width = state.productImg.width;
+            c.height = state.productImg.height;
+            const x = c.getContext('2d');
+            x.drawImage(state.productImg, 0, 0);
+            const imgData = x.getImageData(0, 0, c.width, c.height);
+            const d = imgData.data;
+            const r0 = d[0], g0 = d[1], b0 = d[2];
+            for (let i = 0; i < d.length; i += 4) {
+                if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) < 120) {
+                    d[i + 3] = 0;
+                }
+            }
+            x.putImageData(imgData, 0, 0);
+            const cleanedDataUrl = c.toDataURL('image/png');
+            const cleaned = new Image();
+            cleaned.onload = () => {
+                state.productImg = cleaned;
+                state.productBase64 = cleanedDataUrl.split(',')[1];
+                state.productMime = 'image/png';
+                document.getElementById('thumb-prod-box').innerHTML = `<img src="${cleanedDataUrl}" class="w-100 h-100 object-fit-contain">`;
+                renderCanvas();
+                showToast('Background polos dihapus & siap dipakai AI!', 'success');
+            };
+            cleaned.src = cleanedDataUrl;
+        }
+
+        // ==================== GEMINI AI INTEGRATION ====================
+        function getActiveApiKey() {
+            const manual = (state.brandKit && state.brandKit.apiKey) ? state.brandKit.apiKey.trim() : '';
+            return manual || "";
+        }
+
+        const MODELS = {
+            text: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
+            image: ['gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image']
+        };
+
+        let runCancel = new AbortController();
+        async function apiFetch(url, options = {}, timeoutMs = 90000) {
+            const ctl = new AbortController();
+            const stop = () => ctl.abort();
+            const user = runCancel.signal;
+            if (user.aborted) stop();
+            user.addEventListener('abort', stop);
+            const timer = setTimeout(stop, timeoutMs);
+            try {
+                const res = await fetch(url, { ...options, signal: ctl.signal });
+                const body = await res.text();
+                return new Response(body, { status: res.status, headers: res.headers });
+            } catch (e) {
+                if (user.aborted) throw new Error('API Error: proses dibatalkan.');
+                if (ctl.signal.aborted) throw new Error(`API Error: waktu tunggu ${Math.round(timeoutMs / 1000)} detik habis.`);
+                throw e;
+            } finally {
+                clearTimeout(timer);
+                user.removeEventListener('abort', stop);
+            }
+        }
+        function newRun() { runCancel = new AbortController(); }
+        function cancelRun() { runCancel.abort(); showToast('Membatalkan proses...', 'info'); }
+
+        function idb(mode, fn) {
+            return new Promise((ok, no) => {
+                const open = indexedDB.open('fm_studio', 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('projects', { keyPath: 'id' });
+                open.onerror = () => no(open.error);
+                open.onsuccess = () => {
+                    const db = open.result, tx = db.transaction('projects', mode);
+                    const req = fn(tx.objectStore('projects'));
+                    tx.oncomplete = () => { db.close(); ok(req && req.result); };
+                    tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+                };
+            });
+        }
+
+        const SNAP = ['engineId','ratio','primaryColor','accentColor','textColor','fontFamily','overlayPct','badge','headline','subheadline','priceBadge','features','cta','footerContact','brandName','isFullAIPoster','hasFullAIPosterAsset','refStyleBase64','refStyleMime','productBase64','productMime','logoBase64','logoMime','logoPreset','logoPos','productPos','textPos','boards','boardFull','activeBoardIdx'];
+        const fields = () => [...document.querySelectorAll('[id^="input-"],[id^="edit-"]')].filter(el => 'value' in el && !['file','password','button'].includes(el.type) && !/key/i.test(el.id));
+        function takeSnapshot() {
+            return structuredClone({
+                state: Object.fromEntries(SNAP.map(k => [k, state[k]])),
+                inputs: Object.fromEntries(fields().map(el => [el.id, el.type === 'checkbox' ? el.checked : el.value])),
+                images: { bg: state.bgImageObj?.src || null, product: state.productImg?.src || null, logo: state.logoImg?.src || null, boards: Array.from(state.boardImages, i => i?.src || null) }
+            });
+        }
+        async function restoreSnapshot(snap) {
+            const load = src => src ? loadImageAsync(src) : null;
+            const [bg, product, logo] = await Promise.all([snap.images.bg, snap.images.product, snap.images.logo].map(load));
+            const boardImages = await Promise.all((snap.images.boards || []).map(load));
+            const sel = state.engineId = snap.state.engineId;
+            onEngineSelectChange(sel);
+            changeCanvasAspect(snap.state.ratio || '3:4');
+            Object.assign(state, structuredClone(snap.state), { bgImageObj: bg, productImg: product, logoImg: logo, boardImages, boardFull: Array.isArray(snap.state.boardFull) ? snap.state.boardFull : [], undoHistory: [] });
+            fields().forEach(el => { if (el.id in snap.inputs) el[el.type === 'checkbox' ? 'checked' : 'value'] = snap.inputs[el.id]; });
+            renderCanvas();
+        }
+        async function loadProjects() {
+            try {
+                for (const old of state.projects) await idb('readwrite', st => st.put(old));
+                localStorage.removeItem('fm_studio_projects_v2');
+                state.projects = (await idb('readonly', st => st.getAll())).sort((a, b) => b.id - a.id);
+            } catch (e) { console.warn('IndexedDB:', e); }
+            updateDashboardStats();
+            renderSavedProjects();
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            const delays = [1000, 2000, 4000, 8000];
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const res = await apiFetch(url, options);
+                    if (res.ok) {
+                        recordApiUsageRequest();
+                        updateQuotaStatusUI('ok');
+                        return await res.json();
+                    }
+                    if (res.status === 429) {
+                        const errBody = await res.text();
+                        recordApiUsageRequest();
+                        if (/limit: 0\b/.test(errBody) && url.includes('image')) {
+                            throw new Error('API Error: akun gratis Google tidak punya jatah membuat gambar, jadi menunggu tidak membantu. Teks tetap bisa dibuat. Matikan Full AI dan unggah foto produk Anda, atau aktifkan billing di Google AI Studio (berbayar).');
+                        }
+                        updateQuotaStatusUI('limited');
+                        throw new Error(`QUOTA_EXCEEDED: Batas kuota gratis Google tercapai (429). Tunggu 1 menit atau cek kuota di Google AI Studio. (${errBody})`);
+                    }
+                    if (res.status === 400 || res.status === 403) {
+                        const errBody = await res.text();
+                        throw new Error(`API Error (${res.status}): ${errBody}`);
+                    }
+                    if (i === maxRetries) {
+                        const errBody = await res.text().catch(() => '');
+                        if (res.status === 503 || res.status >= 500) {
+                            throw new Error(`Server Google sedang padat (HTTP ${res.status}). Ini gangguan sementara dari sisi Google, bukan API Key Anda. Coba lagi beberapa saat. ${errBody.slice(0, 200)}`);
+                        }
+                        throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 200)}`);
+                    }
+                } catch (err) {
+                    if (i === maxRetries || String(err.message).includes('API Error') || String(err.message).includes('QUOTA_EXCEEDED')) throw err;
+                }
+                await new Promise(r => setTimeout(r, delays[i]));
+            }
+        }
+
+        async function fetchText(options) {
+            let firstError;
+            for (const model of MODELS.text) {
+                try {
+                    return await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, options, 1);
+                } catch (err) {
+                    firstError = firstError || err;
+                    if (runCancel.signal.aborted) break;
+                }
+            }
+            throw firstError || new Error('Gagal menghubungi model teks Gemini.');
+        }
+
+        async function fetchImage(options) {
+            let firstError;
+            for (const model of MODELS.image) {
+                try {
+                    return await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, options, 1);
+                } catch (err) {
+                    firstError = firstError || err;
+                    if (runCancel.signal.aborted) break;
+                }
+            }
+            throw firstError;
+        }
+        async function testGeminiApiKey() {
+            newRun();
+            const inputKey = document.getElementById('kit-api-key').value.trim();
+            const key = inputKey || getActiveApiKey();
+            const btn = document.getElementById('btn-test-api');
+            const feedback = document.getElementById('api-test-feedback');
+
+            if (!key) {
+                showToast('Masukkan Gemini API Key terlebih dahulu!', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Menguji...';
+            feedback.classList.add('d-none');
+
+            const candidateModels = MODELS.text;
+            let errorLogs = [];
+            let connectedModel = '';
+
+            for (const modelName of candidateModels) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+                    let res, data;
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        res = await apiFetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                            body: JSON.stringify({ contents: [{ parts: [{ text: 'Balas dengan kata: OK' }] }] })
+                        }, 20000);
+                        data = await res.json();
+                        if (res.status !== 503 && res.status < 500) break;
+                        if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
+                    }
+                    if (res.ok && data?.candidates?.length) {
+                        connectedModel = modelName;
+                        break;
+                    } else {
+                        errorLogs.push(`[${modelName}] ${data?.error?.message || `HTTP ${res.status}`}`);
+                    }
+                } catch (e) {
+                    errorLogs.push(`[${modelName}] ${e.message || 'Network / CORS Error'}`);
+                }
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Tes Koneksi API';
+            feedback.classList.remove('d-none');
+
+            if (connectedModel) {
+                if (inputKey) saveBrandKit();
+                feedback.className = 'rounded-3 p-3 text-xs-custom fw-semibold bg-success-subtle border border-success-subtle text-success mb-3';
+                feedback.innerHTML = `✅ <b>Koneksi Berhasil!</b> Terhubung ke model <code>${connectedModel}</code> dan API Key otomatis tersimpan.`;
+                showToast('Koneksi Gemini API berhasil & siap digunakan!', 'success');
+            } else {
+                const fileHint = window.location.protocol === 'file:'
+                    ? '<br><span class="fw-normal" style="font-size:0.68rem;">💡 <b>Catatan:</b> Anda membuka file via <code>file:///</code>. Jalankan lewat Live Server atau hosting HTTPS agar permintaan API tidak diblokir.</span>'
+                    : '';
+                feedback.className = 'rounded-3 p-3 text-xs-custom fw-semibold bg-danger-subtle border border-danger-subtle text-danger mb-3';
+                const overloadHint = errorLogs.length && errorLogs.every(l => /high demand|503|UNAVAILABLE/i.test(l))
+                    ? '<br><span class="fw-normal" style="font-size:0.68rem;">💡 <b>Catatan:</b> Server Google sedang padat (503), bukan masalah API Key. Coba lagi beberapa menit lagi.</span>'
+                    : '';
+                feedback.innerHTML = `❌ <b>Gagal Terhubung:</b><br>${errorLogs.join('<br>')}${overloadHint}${fileHint}`;
+                showToast('Koneksi API gagal. Lihat detail penyebab di bawah kolom API Key.', 'error');
+            }
+        }
+
+        function toggleApiKeyVisibility() {
+            const inp = document.getElementById('kit-api-key');
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        async function runCreativeEngine() {
+            newRun();
+            showImageError('');
+            if (state.engineId === 'facecard' && !state.productBase64) {
+                showToast('Unggah foto wajah dulu di kolom foto produk.', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-run-ai');
+            const loader = document.getElementById('canvas-loading-overlay');
+            const stepLabel = document.getElementById('loading-step-label');
+            const statusPill = document.getElementById('ai-status-pill');
+
+            const brand = document.getElementById('input-brand').value.trim() || 'Brand';
+            const category = document.getElementById('input-category').value;
+            const headline = document.getElementById('input-headline').value.trim();
+            const priceBadge = document.getElementById('input-price-badge').value.trim();
+            const featuresRaw = document.getElementById('input-features').value.trim();
+            const cta = document.getElementById('input-cta').value.trim();
+            const footerContact = document.getElementById('input-footer-contact').value.trim();
+            const brief = document.getElementById('input-brief').value.trim();
+            const style = document.getElementById('input-style').value;
+            const wantFullPoster = document.getElementById('toggle-full-ai-poster').checked;
+
+            const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+
+            btn.disabled = true;
+            loader.classList.remove('d-none');
+            statusPill.textContent = 'Generating...';
+            document.getElementById('canvas-viewport-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            try {
+                stepLabel.textContent = `Menyusun Strategi ${eng.code} (${eng.name})...`;
+                const plan = await generateGeminiPlan({
+                    engineId: state.engineId,
+                    engineName: eng.name,
+                    brand, category, headline, priceBadge, featuresRaw, cta, footerContact, brief, style
+                });
+
+                if (plan) {
+                    state.brandName = brand;
+                    state.badge = plan.badge || state.badge;
+                    state.headline = plan.headline || headline;
+                    state.subheadline = plan.subheadline || state.subheadline;
+                    state.features = Array.isArray(plan.features) && plan.features.length ? plan.features : state.features;
+                    state.cta = cta;
+                    state.priceBadge = /^\d[\d.]*$/.test(priceBadge) ? 'Rp ' + Number(priceBadge.replace(/\./g, '')).toLocaleString('id-ID') : priceBadge;
+                    state.footerContact = footerContact;
+
+                    const multiRenderEngines = ['carousel', 'grid9', 'facecard', 'logo', 'storyboard'];
+                    const allMultiEngines = [...multiRenderEngines, 'copy'];
+
+                    state.boards = allMultiEngines.includes(state.engineId) && Array.isArray(plan.boards)
+                        ? plan.boards
+                        : [];
+                    state.boardImages = [];
+                    state.boardFull = [];
+                    state.activeBoardIdx = 0;
+
+                    document.getElementById('edit-badge').value = state.badge;
+                    document.getElementById('edit-headline').value = state.headline;
+                    document.getElementById('edit-subheadline').value = state.subheadline;
+                    document.getElementById('edit-features').value = state.features.join(', ');
+                    document.getElementById('edit-cta').value = state.cta;
+                    document.getElementById('output-caption').value = plan.caption || '';
+
+                    const isMultiVisual = multiRenderEngines.includes(state.engineId) && state.boards.length > 1;
+
+                    if (state.engineId === 'copy') {
+                        state.bgImageObj = null;
+                        state.isFullAIPoster = false;
+                        toggleFullAIPosterMode(false);
+                        renderBoardsGrid(eng, state.boards);
+                    } else if (isMultiVisual) {
+                        const slideCount = Math.min(state.boards.length, state.engineId === 'grid9' ? 9 : 5);
+                        let prevSlideDataUrl = null;
+                        const failed = [];
+                        state.boardImages = [];
+                        state.boardFull = [];
+
+                        for (let i = 0; i < slideCount; i++) {
+                            const slide = state.boards[i];
+                            stepLabel.textContent = `Merender Halaman ${i + 1} dari ${slideCount} (Visual Bersambung)...`;
+                            const sceneDirection = slide.visualScene || `${slide.title} — ${slide.detail}`;
+                            const slidePrompt = i === 0
+                                ? `${plan.fullCommercialPosterPrompt}. Focus on Slide 1 Hook: "${slide.title}" — ${slide.detail}. CRITICAL: Do NOT write "SLIDE 1" or "PAGE 1" or any UI frame on the poster.`
+                                : `Full-bleed commercial design poster for "${brand}".
+Create a NEW, DISTINCT visual scene and camera angle illustrating: "${sceneDirection}" (Context: ${brief}).
+Main Headline Text to render cleanly: "${slide.title}".
+Supporting Text: "${slide.detail}".
+Maintain seamless visual continuity (matching color palette, lighting, typography, and flowing background elements) with the previous slide image provided, while changing the main subject pose/angle so it never looks like a duplicate.
+CRITICAL: Pure edge-to-edge poster design ONLY. Never render UI frames, phone mockups, color palette swatches, hex codes, or page numbers.`;
+
+                            try {
+                            const imgUrl = await generateGeminiBackgroundImage(wantFullPoster ? slidePrompt : `Clean commercial background for "${brand}". Scene: ${sceneDirection}. Leave empty space for text. No text, letters, numbers or logos.`, state.ratio, wantFullPoster, prevSlideDataUrl);
+                            if (imgUrl) {
+                                prevSlideDataUrl = imgUrl;
+                                const imgObj = await loadImageAsync(imgUrl);
+                                state.boardImages[i] = imgObj;
+                                state.boardFull[i] = wantFullPoster;
+                                if (i === 0) {
+                                    state.bgImageObj = imgObj;
+                                    state.isFullAIPoster = wantFullPoster;
+                                    state.hasFullAIPosterAsset = wantFullPoster;
+                                }
+                            }
+                            } catch (slideErr) {
+                                console.warn('Slide gagal:', i + 1, slideErr);
+                                failed.push(i + 1);
+                            }
+                        }
+                        toggleFullAIPosterMode(wantFullPoster);
+                        renderBoardsGrid(eng, state.boards);
+                        if (failed.length) showToast(`Halaman ${failed.join(', ')} gagal. Gunakan tombol render ulang pada halaman itu.`, 'error');
+                    } else {
+                        stepLabel.textContent = wantFullPoster
+                            ? 'Merender Poster Komersial AI Utuh...'
+                            : 'Merender Latar Studio Bersih...';
+                        const promptToUse = wantFullPoster ? plan.fullCommercialPosterPrompt : plan.cleanBackgroundPrompt;
+                    try {
+                        const imgUrl = await generateGeminiBackgroundImage(promptToUse, state.ratio, wantFullPoster, null);
+                        if (!imgUrl) throw new Error('Gemini tidak mengirim gambar.');
+                        showImageError('');
+                        if (imgUrl) {
+                            state.bgImageObj = await loadImageAsync(imgUrl);
+                            state.isFullAIPoster = wantFullPoster;
+                            state.hasFullAIPosterAsset = wantFullPoster;
+                            toggleFullAIPosterMode(wantFullPoster);
+                        }
+                    } catch (imgErr) {
+                        console.warn('Image generation fallback:', imgErr);
+                        state.isFullAIPoster = false;
+                        toggleFullAIPosterMode(false);
+                        showImageError(imgErr.message);
+                    }
+                    if (state.boards.length > 0) {
+                        renderBoardsGrid(eng, state.boards);
+                    }
+                    }
+
+                    updateCarouselNavigatorUI();
+                    renderCanvas();
+
+                    const autoBoardEngines = ['grid9', 'copy', 'facecard', 'logo', 'storyboard'];
+                    if (autoBoardEngines.includes(state.engineId) && state.boards.length > 0) {
+                        setOutputSubView('boards');
+                    } else {
+                        setOutputSubView('canvas');
+                    }
+
+                    statusPill.textContent = `${eng.code} Generated`;
+                    showToast(`${eng.code} · ${eng.name} berhasil digenerate!`, 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                if (String(err.message).includes('QUOTA_EXCEEDED')) {
+                    statusPill.textContent = 'Limit Kuota (429)';
+                    showImageError(err.message);
+                    showToast('Batas kuota gratis Google tercapai! Tunggu 1 menit atau cek di Brand Kit & API.', 'error');
+                } else {
+                    statusPill.textContent = 'AI Gagal';
+                    showImageError(err.message);
+                    showToast(`Error AI: ${err.message}`, 'error');
+                }
+                renderCanvas();
+            } finally {
+                btn.disabled = false;
+                loader.classList.add('d-none');
+            }
+        }
+
+        async function generateCleanBackgroundOnly() {
+            const loader = document.getElementById('canvas-loading-overlay');
+            const stepLabel = document.getElementById('loading-step-label');
+            const brief = document.getElementById('input-brief').value.trim();
+            loader.classList.remove('d-none');
+            stepLabel.textContent = 'Merender Latar Studio Bersih (Tanpa Teks AI)...';
+            try {
+                const bgPrompt = `Clean commercial studio photography background for: ${brief}. Leave clean negative space for typography overlay. NO TEXT, NO LETTERS, NO WATERMARK.`;
+                const url = await generateGeminiBackgroundImage(bgPrompt, state.ratio, false, null);
+                if (url) {
+                    state.bgImageObj = await loadImageAsync(url);
+                    state.isFullAIPoster = false;
+                    renderCanvas();
+                    showToast('Latar studio bersih berhasil dipasang!', 'success');
+                }
+            } catch (e) {
+                showToast('Gagal merender latar bersih.', 'error');
+            } finally {
+                loader.classList.add('d-none');
+            }
+        }
+
+        async function generateGeminiPlan(ctxData) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey) throw new Error('API Error: Gemini API Key belum diatur. Buka menu Brand Kit & API untuk menautkannya.');
+
+            const engineSpecificInstructions = {
+                banner: 'Design a single high-converting commercial product poster.',
+                grid9: 'Create exactly 9 cohesive Instagram grid posts (boards) for a unified 3x3 IG campaign with distinct visual scenes per post.',
+                carousel: 'Create a 5-slide seamless Instagram carousel story (Slide 1: Scroll-stopping Hook, Slide 2: Agitate Problem, Slide 3: Product Solution, Slide 4: Proof & Features, Slide 5: Closing Offer). Each slide MUST have a distinct visualScene that flows naturally from the previous slide.',
+                thumbnail: 'Create a 16:9 high-CTR YouTube thumbnail concept with dramatic lighting and bold short headline.',
+                typography: 'Create a Swiss/editorial magazine typography poster with clean layout.',
+                copy: 'Create 3 distinct copywriting angles in boards: 1) AIDA Framework, 2) PAS (Problem-Agitate-Solution), 3) Storytelling Soft-Sell.',
+                facecard: 'Create 5 personal stylist analysis boards: 1) Face Shape & Proportions, 2) Personal Color Palette, 3) Hair & Eyewear Guide, 4) Signature Outfit Silhouette, 5) Makeup / Grooming Focus.',
+                menu: 'Create an appetizing cafe/restaurant promotional menu poster listing the items and prices clearly.',
+                logo: 'Create 3 brand identity & mockup boards: 1) Primary Logo Concept, 2) Packaging Box Mockup, 3) Merchandise / Tote Bag Mockup.',
+                tryon: 'Create a realistic commercial fashion/product wear-test poster showing a model wearing or using the product naturally.',
+                review: 'Create a high-converting customer review poster using only testimonial text supplied in the brief. Never invent ratings, review counts, names or verified labels.',
+                storyboard: 'Create a 5-scene 16:9 commercial video storyboard. Put Scene timing & Voice Over (VO) in each board detail.'
+            };
+
+            const styleDirections = {
+                'editorial-light': 'Warm sunlit minimalist editorial aesthetic, soft beige/cream marble studio, refined typography.',
+                'bold-printing': 'Energetic Indonesian commercial printing promo poster, 3D extruded sticker-style bold typography with thick white/yellow outlines, vibrant gradient backdrop, dynamic floating print products, price callout badge, and clean contact footer bar.',
+                'luxury-dark': 'Dark obsidian & brushed gold luxury aesthetic, dramatic rim lighting, high-end boutique atmosphere.',
+                'fresh-organic': 'Fresh botanical natural lighting, water droplets, clean white & emerald green accents.',
+                'bold-promo': 'High-contrast modern digital campaign, vibrant geometric accents, bold sans-serif typography.'
+            };
+
+            const prompt = `You are an elite Indonesian Creative Director & Commercial Ad Designer.
+Engine Mode: ${ctxData.engineName} (${ctxData.engineId}) — ${engineSpecificInstructions[ctxData.engineId] || engineSpecificInstructions.banner}
+Art Direction Style: ${styleDirections[ctxData.style] || styleDirections['editorial-light']}
+Brand: "${ctxData.brand}"
+Category: "${ctxData.category}"
+Headline: "${ctxData.headline}"
+Price Highlight Badge (optional): "${ctxData.priceBadge || 'NONE'}"
+3 Feature Badges: "${ctxData.featuresRaw}"
+CTA Button Text (optional): "${ctxData.cta || 'NONE'}"
+Footer Contact Bar (optional): "${ctxData.footerContact || 'NONE'}"
+Visual Brief: "${ctxData.brief}"
+${state.refStyleBase64 ? 'IMPORTANT: A reference poster image is attached! Analyze its exact layout structure, typography hierarchy, badge placement, and color mood, and adapt that exact visual structure to the new brief above.' : ''}
+
+Return valid JSON only:
+{
+  "badge": "Short uppercase top badge in Indonesian (max 4 words)",
+  "headline": "Punchy headline in Indonesian",
+  "subheadline": "1-2 sentence persuasive subheadline in Indonesian",
+  "features": ["Feature 1", "Feature 2", "Feature 3"],
+  "caption": "Engaging Indonesian Instagram/TikTok caption with hook, bullets, and hashtags",
+  "fullCommercialPosterPrompt": "Detailed English image generation prompt to render a complete edge-to-edge commercial poster for '${ctxData.brand}' featuring '${ctxData.brief}'. Include exact Indonesian text '${ctxData.headline}', feature badges '${ctxData.featuresRaw}'${ctxData.priceBadge ? `, prominent price callout '${ctxData.priceBadge}'` : ''}${ctxData.cta ? `, pill CTA button '${ctxData.cta}'` : ', DO NOT include any CTA button'}${ctxData.footerContact ? `, and bottom contact bar '${ctxData.footerContact}'` : ''}. CRITICAL COMPOSITION RULE: Keep at least 8% safe margin padding from top and bottom edges so NO text, CTA button, or contact number is ever cut off or touching the edge. Pure full-bleed poster only, no phone mockup frame.",
+  "cleanBackgroundPrompt": "Detailed English commercial product studio background photography prompt for '${ctxData.brief}' with clean negative space. Strictly NO TEXT, NO LETTERS.",
+  "boards": [
+    {
+      "tag": "Short label",
+      "title": "Board/Slide headline in Indonesian",
+      "detail": "Supporting copy or VO script in Indonesian",
+      "visualScene": "Specific English visual scene description with unique camera angle/composition for this slide"
+    }
+  ]
+}`;
+
+            const parts = [{ text: prompt }];
+            if (state.refStyleBase64 && state.refStyleMime) {
+                parts.push({ inlineData: { mimeType: state.refStyleMime, data: state.refStyleBase64 } });
+            }
+
+            if (state.engineId === 'facecard') {
+                parts.push({ text: 'The next image is the person to analyze. Base suggestions only on what is visible and present them as aesthetic suggestions, not verified facts.' });
+                parts.push({ inlineData: { mimeType: state.productMime, data: state.productBase64 } });
+            }
+
+            const payload = {
+                contents: [{ parts }],
+                generationConfig: {
+                    responseMimeType: 'application/json'
+                }
+            };
+
+            let lastErr = null;
+            for (const modelName of MODELS.text) {
+                try {
+                    const data = await fetchText({
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                        body: JSON.stringify(payload)
+                    });
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                    return JSON.parse(rawText);
+                } catch (err) {
+                    lastErr = err;
+                    if (runCancel.signal.aborted) break;
+                }
+            }
+            throw lastErr || new Error('Gagal menyusun strategi AI');
+        }
+        async function generateGeminiBackgroundImage(imagePrompt, aspectRatio, isFullPoster, prevSlideDataUrl = null) {
+            const apiKey = getActiveApiKey();
+            
+            const parts = [];
+            let finalPrompt = `${imagePrompt} Brand color palette preference: primary tone ${state.primaryColor}, accent tone ${state.accentColor}. SAFE MARGIN RULE: Keep all text, badges, and footer contact info safely inside an 8% inner padding margin from the edges so nothing gets cropped.`;
+
+            if (state.refStyleBase64 && state.refStyleMime) {
+                parts.push({ inlineData: { mimeType: state.refStyleMime, data: state.refStyleBase64 } });
+                finalPrompt = `Adapt the exact layout composition, graphic framing, and visual energy of the first reference image, but replace all subjects, icons, and text to match this new brief: ${finalPrompt}`;
+            }
+
+            if (prevSlideDataUrl && prevSlideDataUrl.startsWith('data:')) {
+                const prevMime = prevSlideDataUrl.split(';')[0].split(':')[1] || 'image/png';
+                const prevB64 = prevSlideDataUrl.split(',')[1];
+                parts.push({ inlineData: { mimeType: prevMime, data: prevB64 } });
+                finalPrompt += ' Use the attached previous slide image as visual style continuity anchor (same color palette, lighting, and font style) while rendering a brand new scene.';
+            }
+
+            if (state.productBase64 && state.productMime) {
+                parts.push({ inlineData: { mimeType: state.productMime, data: state.productBase64 } });
+                finalPrompt += state.engineId === 'tryon'
+                    ? ' Incorporate the exact uploaded product/garment onto a realistic human model in natural lighting.'
+                    : ' Feature the exact uploaded product/subject prominently in the scene with realistic studio shadows.';
+            }
+
+            if (isFullPoster && state.logoBase64 && state.logoMime && state.logoPreset !== 'none') {
+                parts.push({ inlineData: { mimeType: state.logoMime, data: state.logoBase64 } });
+                finalPrompt += ` Place the uploaded brand logo cleanly at the ${state.logoPreset} header area.`;
+            }
+
+            parts.unshift({ text: finalPrompt });
+
+            const payload = {
+                contents: [{ parts }],
+                generationConfig: {
+                    responseModalities: ['IMAGE'],
+                    imageConfig: {
+                        aspectRatio: aspectRatio || '3:4'
+                    }
+                }
+            };
+
+            const data = await fetchImage({
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                body: JSON.stringify(payload)
+            });
+
+            const resParts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = resParts.find(p => p.inlineData && p.inlineData.data);
+            if (!imgPart) return null;
+            return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+        }
+
+        // ==================== MULTI-BOARD & CAROUSEL NAVIGATOR ====================
+        function setOutputSubView(view) {
+            const canvasWrap = document.getElementById('canvas-viewport-wrap');
+            const boardsWrap = document.getElementById('boards-viewport-wrap');
+            const tabCanvas = document.getElementById('tab-view-canvas');
+            const tabBoards = document.getElementById('tab-view-boards');
+
+            if (view === 'boards') {
+                canvasWrap.classList.add('d-none');
+                boardsWrap.classList.remove('d-none');
+                tabBoards.className = 'btn btn-white btn-sm w-100 bg-white text-fm-purple fw-bold shadow-xs text-xxs-custom';
+                tabCanvas.className = 'btn btn-sm w-100 text-secondary fw-semibold text-xxs-custom';
+            } else {
+                boardsWrap.classList.add('d-none');
+                canvasWrap.classList.remove('d-none');
+                tabCanvas.className = 'btn btn-white btn-sm w-100 bg-white text-fm-purple fw-bold shadow-xs text-xxs-custom';
+                tabBoards.className = 'btn btn-sm w-100 text-secondary fw-semibold text-xxs-custom';
+            }
+        }
+
+        function updateCarouselNavigatorUI() {
+            const navBar = document.getElementById('carousel-nav-bar');
+            const counter = document.getElementById('carousel-slide-counter');
+            const dots = document.getElementById('carousel-dots');
+            if (!navBar) return;
+
+            if (state.boards && state.boards.length > 1) {
+                navBar.classList.remove('d-none');
+                counter.textContent = `Slide ${state.activeBoardIdx + 1} / ${state.boards.length}`;
+                dots.innerHTML = state.boards.map((_, i) => `
+                    <button type="button" onclick="applyBoardToCanvas(${i})" class="border-0 rounded-pill p-0" style="height:6px;width:${i === state.activeBoardIdx ? '16px' : '6px'};background:${i === state.activeBoardIdx ? '#6c5ce7' : '#cbd5e1'};"></button>
+                `).join('');
+            } else {
+                navBar.classList.add('d-none');
+            }
+        }
+
+        function navigateSlide(delta) {
+            if (!state.boards || state.boards.length === 0) return;
+            const nextIdx = (state.activeBoardIdx + delta + state.boards.length) % state.boards.length;
+            applyBoardToCanvas(nextIdx);
+        }
+
+        async function regenerateSingleActiveSlide() {
+            newRun();
+            const idx = state.activeBoardIdx;
+            const slide = state.boards[idx];
+            if (!slide) return;
+
+            const loader = document.getElementById('canvas-loading-overlay');
+            const stepLabel = document.getElementById('loading-step-label');
+            const brand = document.getElementById('input-brand').value.trim() || state.brandName;
+            const brief = document.getElementById('input-brief').value.trim();
+
+            loader.classList.remove('d-none');
+            stepLabel.textContent = `Merender ulang Halaman ${idx + 1} dari ${state.boards.length}...`;
+
+            try {
+                const prevAnchor = idx > 0 && state.boardImages[idx - 1] ? state.boardImages[idx - 1].src : null;
+                const sceneDirection = slide.visualScene || `${slide.title} — ${slide.detail}`;
+                const prompt = `Full-bleed commercial design poster for "${brand}".
+Create a fresh, distinct visual composition illustrating: "${sceneDirection}" (Context: ${brief}).
+Main Headline Text to render cleanly: "${slide.title}".
+Supporting Text / Key Points: "${slide.detail}".
+CRITICAL: Pure edge-to-edge poster design ONLY. Never render UI frames, phone mockups, color palette swatches, hex codes, or page numbers.`;
+
+                const full = (state.boardFull || [])[idx] ?? state.isFullAIPoster;
+                const newUrl = await generateGeminiBackgroundImage(full ? prompt : `Clean commercial background for "${brand}". Scene: ${sceneDirection}. No text, letters, numbers or logos.`, state.ratio, full, prevAnchor);
+                if (newUrl) {
+                    const newImg = await loadImageAsync(newUrl);
+                    state.boardImages[idx] = newImg;
+                    state.bgImageObj = newImg;
+                    state.boardFull = state.boardFull || [];
+                    state.boardFull[idx] = full;
+                    state.activeBoardIdx = idx;
+                    toggleFullAIPosterMode(full);
+                    state.hasFullAIPosterAsset = full;
+                    const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+                    renderBoardsGrid(eng, state.boards);
+                    renderCanvas();
+                    showToast(`Halaman #${idx + 1} berhasil dirender ulang!`, 'success');
+                }
+            } catch (err) {
+                showToast('Gagal merender ulang slide ini.', 'error');
+            } finally {
+                loader.classList.add('d-none');
+            }
+        }
+
+        function applyBoardToCanvas(idx) {
+            const item = state.boards[idx];
+            if (!item) return;
+            state.activeBoardIdx = idx;
+            state.igMockupSlideIdx = idx;
+            state.headline = item.title || state.headline;
+            state.subheadline = item.detail || state.subheadline;
+            state.badge = (item.tag || state.badge).toUpperCase();
+
+            document.getElementById('edit-headline').value = state.headline;
+            document.getElementById('edit-subheadline').value = state.subheadline;
+            document.getElementById('edit-badge').value = state.badge;
+
+            if (state.boardImages[idx]) {
+                state.bgImageObj = state.boardImages[idx];
+                toggleFullAIPosterMode((state.boardFull || [])[idx] !== false);
+                state.hasFullAIPosterAsset = (state.boardFull || [])[idx] !== false;
+            } else {
+                if (state.boardImages.some(Boolean)) state.bgImageObj = null;
+                toggleFullAIPosterMode(false);
+            }
+
+            updateCarouselNavigatorUI();
+            setOutputSubView('canvas');
+            renderCanvas();
+        }
+
+        function renderBoardsGrid(eng, boards) {
+            boards = (boards || []).map(b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, typeof v === 'string' ? esc(v) : v])));
+            const container = document.getElementById('boards-grid-container');
+            document.getElementById('boards-title').textContent = `${eng.code} · ${eng.name} (${boards.length} Output)`;
+
+            const btnCards = document.getElementById('btn-board-mode-cards');
+            const btnGrid = document.getElementById('btn-board-mode-ig-grid');
+            const btnPost = document.getElementById('btn-board-mode-ig-post');
+            if (btnCards && btnGrid && btnPost) {
+                btnCards.className = `btn ${state.boardDisplayMode === 'cards' ? 'btn-fm-primary fw-bold' : 'btn-secondary fw-semibold'}`;
+                btnGrid.className = `btn ${state.boardDisplayMode === 'ig-grid' ? 'btn-fm-primary fw-bold' : 'btn-secondary fw-semibold'}`;
+                btnPost.className = `btn ${state.boardDisplayMode === 'ig-post' ? 'btn-fm-primary fw-bold' : 'btn-secondary fw-semibold'}`;
+            }
+
+            if (state.boardDisplayMode === 'ig-grid') {
+                container.className = 'bg-white text-dark rounded-4 overflow-hidden shadow mx-auto w-100';
+                container.style.maxWidth = '380px';
+                const handle = (state.brandKit && state.brandKit.igHandle)
+                    ? state.brandKit.igHandle.replace(/^@/, '')
+                    : state.brandName.toLowerCase().replace(/\s+/g, '_');
+
+                const cellsHtml = boards.map((b, idx) => {
+                    const imgSrc = state.boardImages[idx] ? state.boardImages[idx].src : '';
+                    return `
+                        <div class="col-4 p-0 position-relative bg-light border border-white" onclick="applyBoardToCanvas(${idx})" title="Klik untuk edit Slide #${idx + 1}" style="aspect-ratio: 4/5; cursor:pointer; overflow:hidden;">
+                            ${imgSrc
+                                ? `<img src="${imgSrc}" class="w-100 h-100 object-fit-cover">`
+                                : `<div class="w-100 h-100 p-2 d-flex flex-column justify-content-center align-items-center text-center bg-fm-soft">
+                                     <span class="fw-bolder text-fm-purple text-uppercase" style="font-size:0.55rem;">${b.tag || `#${idx + 1}`}</span>
+                                     <p class="fw-bold text-dark line-clamp-3 mb-0 mt-1" style="font-size:0.6rem;">${b.title || ''}</p>
+                                   </div>`
+                            }
+                            ${boards.length > 1 ? `<span class="position-absolute top-0 end-0 m-1 badge bg-dark bg-opacity-75" style="font-size:0.55rem;">${idx + 1}</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="p-3 border-bottom d-flex align-items-center gap-2">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center p-1 flex-shrink-0" style="width:44px;height:44px;background:linear-gradient(45deg,#fbbf24,#f43f5e,#9333ea);">
+                            <div class="w-100 h-100 rounded-circle bg-white d-flex align-items-center justify-content-center fw-bolder text-dark text-xs-custom">
+                                ${(state.brandName || 'MS').slice(0, 2).toUpperCase()}
+                            </div>
+                        </div>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="fw-bolder text-dark text-xs-custom text-truncate">${handle}</span>
+                                <span class="badge rounded-circle bg-info text-white p-1" style="font-size:0.5rem;">✓</span>
+                            </div>
+                            <p class="fw-semibold text-secondary text-truncate mb-1" style="font-size:0.65rem;">${state.brandName} · Official Creative Feed</p>
+                            <div class="d-flex gap-3 text-dark" style="font-size:0.65rem;">
+                                <span><b>${boards.length}</b> Posts</span>
+                                <span><b>14.8K</b> Followers</span>
+                                <span><b>210</b> Following</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-0 bg-secondary-subtle">
+                        ${cellsHtml}
+                    </div>
+                    <div class="p-2 bg-light text-center text-secondary" style="font-size:0.65rem;">
+                        Klik salah satu kotak feed di atas untuk membuka di Kanvas HD
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.boardDisplayMode === 'ig-post') {
+                const idx = Math.min(state.igMockupSlideIdx, boards.length - 1);
+                const activeBoard = boards[idx] || boards[0];
+                const imgSrc = state.boardImages[idx] ? state.boardImages[idx].src : '';
+                const handle = (state.brandKit && state.brandKit.igHandle)
+                    ? state.brandKit.igHandle.replace(/^@/, '')
+                    : state.brandName.toLowerCase().replace(/\s+/g, '_');
+                const captionPreview = (document.getElementById('output-caption')?.value || '').split('\n')[0] || activeBoard.detail || '';
+
+                container.className = 'bg-white text-dark rounded-4 overflow-hidden shadow mx-auto w-100';
+                container.style.maxWidth = '360px';
+                container.innerHTML = `
+                    <div class="px-3 py-2 d-flex align-items-center justify-content-between border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle p-1" style="width:30px;height:30px;background:linear-gradient(45deg,#fbbf24,#9333ea);">
+                                <div class="w-100 h-100 rounded-circle bg-white d-flex align-items-center justify-content-center fw-bolder text-dark" style="font-size:0.58rem;">
+                                    ${(state.brandName || 'MS').slice(0, 2).toUpperCase()}
+                                </div>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bolder text-dark lh-1" style="font-size:0.7rem;">${handle}</span>
+                                <span class="text-secondary" style="font-size:0.58rem;">Sponsored · MasSa Studio</span>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-secondary text-xs-custom">•••</span>
+                    </div>
+                    <div class="position-relative bg-dark d-flex align-items-center justify-content-center overflow-hidden" style="aspect-ratio: 4/5;">
+                        ${imgSrc
+                            ? `<img src="${imgSrc}" class="w-100 h-100 object-fit-cover">`
+                            : `<div class="p-4 text-center text-white">
+                                 <span class="badge bg-fm-primary mb-2">${activeBoard.tag || `Slide ${idx + 1}`}</span>
+                                 <h6 class="fw-bolder">${activeBoard.title || ''}</h6>
+                                 <p class="text-light opacity-75 text-xs-custom mb-0">${activeBoard.detail || ''}</p>
+                               </div>`
+                        }
+                        <span class="position-absolute top-0 end-0 m-2 badge rounded-pill bg-dark bg-opacity-75">
+                            ${idx + 1}/${boards.length}
+                        </span>
+                        ${idx > 0 ? `<button type="button" onclick="stepIgMockupSlide(-1)" class="btn btn-light btn-sm rounded-circle position-absolute top-50 start-0 translate-middle-y ms-2 shadow fw-bold" style="width:28px;height:28px;padding:0;">◀</button>` : ''}
+                        ${idx < boards.length - 1 ? `<button type="button" onclick="stepIgMockupSlide(1)" class="btn btn-light btn-sm rounded-circle position-absolute top-50 end-0 translate-middle-y me-2 shadow fw-bold" style="width:28px;height:28px;padding:0;">▶</button>` : ''}
+                    </div>
+                    <div class="p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span>❤️</span><span>💬</span><span>✈️</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                ${boards.map((_, i) => `<span class="rounded-circle d-inline-block" style="width:6px;height:6px;background:${i === idx ? '#0ea5e9' : '#cbd5e1'};"></span>`).join('')}
+                            </div>
+                            <span>🔖</span>
+                        </div>
+                        <p class="fw-bolder text-dark mb-1" style="font-size:0.65rem;">Disukai oleh 1.284 orang</p>
+                        <p class="text-dark line-clamp-2 mb-2" style="font-size:0.65rem;"><b>${handle}</b> ${captionPreview}</p>
+                        <button type="button" onclick="applyBoardToCanvas(${idx})" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold w-100" style="font-size:0.65rem;">
+                            Edit Slide #${idx + 1} di Kanvas HD
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.style.maxWidth = 'none';
+            container.className = 'row g-2';
+            const colClass = (state.engineId === 'storyboard' || state.engineId === 'copy') ? 'col-12 col-sm-6' : 'col-6 col-sm-4';
+
+            container.innerHTML = boards.map((b, idx) => {
+                const thumbImg = state.boardImages[idx] ? state.boardImages[idx].src : '';
+                return `
+                <div class="${colClass}">
+                    <div onclick="applyBoardToCanvas(${idx})" class="card bg-secondary bg-opacity-25 text-white border ${idx === state.activeBoardIdx ? 'border-primary' : 'border-secondary'} rounded-3 overflow-hidden h-100" style="cursor:pointer;">
+                        ${thumbImg ? `<img src="${thumbImg}" class="card-img-top object-fit-cover" style="height:110px;">` : ''}
+                        <div class="card-body p-2">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="fw-bolder text-uppercase" style="font-size:0.58rem;color:#a5b4fc;">${b.tag || `#${idx + 1}`}</span>
+                                <span class="text-secondary" style="font-size:0.58rem;">#${idx + 1}</span>
+                            </div>
+                            <h6 class="fw-bold text-white line-clamp-2 mb-1 text-xs-custom">${b.title || ''}</h6>
+                            <p class="text-light opacity-75 line-clamp-3 mb-0" style="font-size:0.65rem;">${b.detail || ''}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function setBoardDisplayMode(mode) {
+            state.boardDisplayMode = mode;
+            const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+            renderBoardsGrid(eng, state.boards);
+        }
+
+        function stepIgMockupSlide(delta) {
+            if (!state.boards || state.boards.length === 0) return;
+            state.igMockupSlideIdx = (state.igMockupSlideIdx + delta + state.boards.length) % state.boards.length;
+            const eng = ENGINES.find(e => e.id === state.engineId) || ENGINES[0];
+            renderBoardsGrid(eng, state.boards);
+        }
+        // ==================== CANVAS COMMERCIAL RENDERER ====================
+        function showImageError(msg) {
+            let box = document.getElementById('image-error-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'image-error-box';
+                box.className = 'alert alert-warning small mt-2 text-break';
+                document.getElementById('canvas-viewport-wrap').prepend(box);
+            }
+            box.textContent = msg ? 'AI gagal. Pesan: ' + String(msg).slice(0, 700) : '';
+            box.classList.toggle('d-none', !msg);
+        }
+
+        function renderCanvas() {
+            updateScaleControlsVisibility();
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            // 1. Background Fill or AI Image
+            if (state.bgImageObj) {
+                drawImageCover(ctx, state.bgImageObj, 0, 0, W, H);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, state.primaryColor);
+                grad.addColorStop(1, shadeHex(state.primaryColor, -12));
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.save();
+                ctx.fillStyle = state.accentColor + '18';
+                ctx.beginPath();
+                ctx.arc(W * 0.82, H * 0.25, W * 0.36, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Optional Dark Overlay
+            if (state.overlayPct > 0) {
+                ctx.fillStyle = `rgba(10, 12, 24, ${state.overlayPct / 100})`;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            if (state.isFullAIPoster && state.bgImageObj) {
+                return;
+            }
+
+            const activeSansFont = `"${state.fontFamily}", "Plus Jakarta Sans", "Inter", sans-serif`;
+
+            // 2. Header Brand Logo or Text
+            if (state.logoImg && state.logoPreset !== 'none') {
+                drawBrandLogoOnCanvas(W);
+            } else if (state.logoPreset !== 'none') {
+                ctx.save();
+                ctx.fillStyle = state.textColor;
+                ctx.font = `800 32px ${activeSansFont}`;
+                ctx.textAlign = state.logoPreset === 'top-center' ? 'center' : (state.logoPreset === 'top-right' ? 'right' : 'left');
+                const lx = state.logoPreset === 'top-center' ? W / 2 : (state.logoPreset === 'top-right' ? W - 70 : 70);
+                ctx.fillText(state.brandName, lx, 95);
+                ctx.restore();
+            }
+
+            // 3. Top Badge Pill
+            let curY = state.textPos.y;
+            if (state.badge) {
+                ctx.save();
+                ctx.font = `800 22px ${activeSansFont}`;
+                const bw = ctx.measureText(state.badge).width + 44;
+                const bx = 70;
+                ctx.fillStyle = state.accentColor + '22';
+                roundRect(ctx, bx, curY - 28, bw, 42, 21);
+                ctx.fill();
+                ctx.fillStyle = state.accentColor;
+                ctx.textAlign = 'left';
+                ctx.fillText(state.badge, bx + 22, curY);
+                ctx.restore();
+                curY += 84;
+            }
+
+            // 4. Two-Tone Commercial Headline (Using Selected Sans-Serif Font)
+            ctx.save();
+            const isCondensed = state.fontFamily === 'Bebas Neue';
+            const headSize = isCondensed ? (W > H ? 74 : 84) : (W > H ? 58 : 66);
+            ctx.font = `${isCondensed ? '400' : '800'} ${headSize}px ${activeSansFont}`;
+            ctx.textAlign = 'left';
+            const words = state.headline.split(' ');
+            const lines = wrapWords(ctx, words, W - 140);
+            lines.forEach((line, i) => {
+                ctx.fillStyle = i === 1 ? state.accentColor : state.textColor;
+                ctx.fillText(line, 70, curY + i * (headSize * 1.12));
+            });
+            curY += lines.length * (headSize * 1.12) + 14;
+            ctx.restore();
+
+            // 5. Subheadline Paragraph
+            if (state.subheadline) {
+                ctx.save();
+                ctx.font = `500 26px ${activeSansFont}`;
+                ctx.fillStyle = state.textColor + 'cc';
+                const subLines = wrapWords(ctx, state.subheadline.split(' '), W * 0.56);
+                subLines.slice(0, 3).forEach((l, i) => {
+                    ctx.fillText(l, 70, curY + i * 36);
+                });
+                curY += Math.min(subLines.length, 3) * 36 + 24;
+                ctx.restore();
+            }
+
+            // Engine-Specific Visual Widget: M11 Review Stars
+            if (state.engineId === 'review') {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                roundRect(ctx, 70, curY, W * 0.52, 68, 16);
+                ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = `800 28px ${activeSansFont}`;
+                ctx.fillText('★★★★★', 92, curY + 44);
+                ctx.fillStyle = '#18202f';
+                ctx.font = `800 22px ${activeSansFont}`;
+                ctx.fillText('Ulasan Pelanggan', 255, curY + 42);
+                curY += 86;
+                ctx.restore();
+            }
+
+            // 6. Optional Price Highlight Sticker Badge
+            if (state.priceBadge) {
+                ctx.save();
+                ctx.font = `800 36px ${activeSansFont}`;
+                const pw = ctx.measureText(state.priceBadge).width + 52;
+                ctx.fillStyle = '#facc15';
+                roundRect(ctx, 70, curY, pw, 62, 16);
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ctx.fillStyle = '#18202f';
+                ctx.fillText(state.priceBadge, 96, curY + 43);
+                curY += 86;
+                ctx.restore();
+            }
+
+            // 7. 3 Feature Cards with Check Icons (or F&B Menu Price Card on M8)
+            if (state.features && state.features.length > 0) {
+                ctx.save();
+                if (state.engineId === 'menu') {
+                    const menuCardW = W * 0.56;
+                    const menuCardH = state.features.slice(0, 3).length * 68 + 30;
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    roundRect(ctx, 70, curY, menuCardW, menuCardH, 18);
+                    ctx.fill();
+                    state.features.slice(0, 3).forEach((item, idx) => {
+                        const my = curY + 46 + idx * 64;
+                        ctx.fillStyle = state.accentColor;
+                        ctx.font = `800 22px ${activeSansFont}`;
+                        ctx.fillText(`0${idx + 1}`, 94, my);
+                        ctx.fillStyle = '#18202f';
+                        ctx.font = `700 23px ${activeSansFont}`;
+                        ctx.fillText(item.slice(0, 32), 140, my);
+                    });
+                    curY += menuCardH + 24;
+                } else {
+                    state.features.slice(0, 3).forEach((feat, idx) => {
+                        const fy = curY + idx * 72;
+                        const cardW = W * 0.46;
+                        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                        roundRect(ctx, 70, fy, cardW, 56, 14);
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(15,23,42,0.08)';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+
+                        ctx.fillStyle = state.accentColor;
+                        ctx.beginPath();
+                        ctx.arc(104, fy + 28, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = `800 18px ${activeSansFont}`;
+                        ctx.fillText('✓', 97, fy + 34);
+
+                        ctx.fillStyle = '#18202f';
+                        ctx.font = `700 22px ${activeSansFont}`;
+                        ctx.fillText(feat.slice(0, 26), 132, fy + 35);
+                    });
+                    curY += state.features.slice(0, 3).length * 72 + 24;
+                }
+                ctx.restore();
+            }
+
+            // 8. Uploaded Product Image in Manual / Preview Mode
+            if (state.productImg) {
+                ctx.save();
+                const scale = state.productPos.scale || 1.0;
+                const maxW = W * 0.44 * scale;
+                const maxH = H * 0.44 * scale;
+                const ratio = Math.min(maxW / state.productImg.width, maxH / state.productImg.height);
+                const pw = state.productImg.width * ratio;
+                const ph = state.productImg.height * ratio;
+                const px = state.productPos.x + (W * 0.28 - pw / 2);
+                const py = state.productPos.y - ph / 2;
+
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+                ctx.shadowBlur = 28;
+                ctx.shadowOffsetY = 14;
+                ctx.drawImage(state.productImg, px, py, pw, ph);
+
+                if (state.draggingTarget === 'product') {
+                    ctx.shadowColor = 'transparent';
+                    ctx.strokeStyle = '#6c5ce7';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([8, 5]);
+                    ctx.strokeRect(px - 6, py - 6, pw + 12, ph + 12);
+                }
+                ctx.restore();
+            }
+
+            // 9. Optional CTA Pill Button
+            if (state.cta) {
+                ctx.save();
+                ctx.font = `800 26px ${activeSansFont}`;
+                const label = `${state.cta.toUpperCase()}  →`;
+                const cw = ctx.measureText(label).width + 64;
+                const cy = H - (state.footerContact ? 155 : 115);
+                ctx.fillStyle = state.accentColor;
+                roundRect(ctx, 70, cy, cw, 64, 32);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(label, 102, cy + 41);
+                ctx.restore();
+            }
+
+            // 10. Optional Bottom Footer Contact Bar
+            if (state.footerContact) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(0, H - 64, W, 64);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 22px ${activeSansFont}`;
+                ctx.textAlign = 'center';
+                ctx.fillText(state.footerContact, W / 2, H - 24);
+                ctx.restore();
+            }
+        }
+
+        function drawBrandLogoOnCanvas(W) {
+            if (!state.logoImg) return;
+            ctx.save();
+            const scale = state.logoPos.scale || 1.0;
+            const targetH = 74 * scale;
+            const aspect = state.logoImg.width / state.logoImg.height;
+            const targetW = targetH * aspect;
+            ctx.drawImage(state.logoImg, state.logoPos.x - targetW / 2, state.logoPos.y - targetH / 2, targetW, targetH);
+            if (state.draggingTarget === 'logo') {
+                ctx.strokeStyle = '#6c5ce7';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 5]);
+                ctx.strokeRect(state.logoPos.x - targetW / 2 - 6, state.logoPos.y - targetH / 2 - 6, targetW + 12, targetH + 12);
+            }
+            ctx.restore();
+        }
+
+        function wrapWords(context, words, maxWidth) {
+            const lines = [];
+            let current = '';
+            words.forEach(w => {
+                const test = current ? `${current} ${w}` : w;
+                if (context.measureText(test).width > maxWidth && current) {
+                    lines.push(current);
+                    current = w;
+                } else {
+                    current = test;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function drawImageCover(ctx, img, x, y, w, h) {
+            const ir = img.width / img.height;
+            const cr = w / h;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (ir > cr) {
+                sw = img.height * cr;
+                sx = (img.width - sw) / 2;
+            } else {
+                sh = img.width / cr;
+                sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function shadeHex(hex, percent) {
+            const num = parseInt(hex.replace('#', ''), 16);
+            if (isNaN(num)) return hex;
+            const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+            return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
+        }
+
+        function loadImageAsync(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        // ==================== CANVAS POINTER DRAG & SWIPE ====================
+        let swipeStartX = 0;
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function onPointerDownCanvas(clientX, clientY) {
+            swipeStartX = clientX;
+            const pt = getCanvasPoint(clientX, clientY);
+            if (state.logoImg && Math.hypot(pt.x - state.logoPos.x, pt.y - state.logoPos.y) < 130) {
+                state.draggingTarget = 'logo';
+            } else if (state.productImg && !state.isFullAIPoster && Math.hypot(pt.x - (state.productPos.x + 140), pt.y - state.productPos.y) < 220) {
+                state.draggingTarget = 'product';
+            } else if (!state.isFullAIPoster && pt.y < canvas.height * 0.55) {
+                state.draggingTarget = 'text';
+            }
+        }
+
+        function onPointerMoveCanvas(clientX, clientY) {
+            if (!state.draggingTarget) return;
+            const pt = getCanvasPoint(clientX, clientY);
+            if (state.draggingTarget === 'logo') {
+                state.logoPos.x = pt.x;
+                state.logoPos.y = pt.y;
+            } else if (state.draggingTarget === 'product') {
+                state.productPos.x = pt.x - 140;
+                state.productPos.y = pt.y;
+            } else if (state.draggingTarget === 'text') {
+                state.textPos.y = Math.max(185, Math.min(canvas.height * 0.65, pt.y));
+            }
+            renderCanvas();
+        }
+
+        function onPointerUpCanvas(clientX) {
+            if (!state.draggingTarget && state.boards && state.boards.length > 1 && swipeStartX) {
+                const diff = clientX - swipeStartX;
+                if (Math.abs(diff) > 55) {
+                    navigateSlide(diff < 0 ? 1 : -1);
+                }
+            }
+            state.draggingTarget = null;
+            swipeStartX = 0;
+        }
+
+        canvas.addEventListener('mousedown', e => onPointerDownCanvas(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => onPointerMoveCanvas(e.clientX, e.clientY));
+        window.addEventListener('mouseup', e => onPointerUpCanvas(e.clientX));
+
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) onPointerDownCanvas(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', e => {
+            if (state.draggingTarget && e.touches.length === 1) {
+                e.preventDefault();
+                onPointerMoveCanvas(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+        canvas.addEventListener('touchend', e => {
+            const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : swipeStartX;
+            onPointerUpCanvas(endX);
+        });
+        // ==================== EXPORT, STORAGE, BRAND KIT & ASSETS ====================
+        function downloadCanvasPNG() {
+            const link = document.createElement('a');
+            link.download = `feedmaker-${state.brandName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Poster PNG HD berhasil diunduh!', 'success');
+        }
+
+        async function downloadCampaignZIP() {
+            if (typeof JSZip === 'undefined') {
+                downloadCanvasPNG();
+                return;
+            }
+            const zip = new JSZip();
+            const slug = state.brandName.toLowerCase().replace(/\s+/g, '-') || 'design';
+
+            if (state.boardImages && state.boardImages.length > 0) {
+                const origIdx = state.activeBoardIdx;
+                for (let i = 0; i < state.boardImages.length; i++) {
+                    if (state.boardImages[i]) {
+                        applyBoardToCanvas(i);
+                        const dataUrl = canvas.toDataURL('image/png');
+                        zip.file(`${slug}-slide-${i + 1}.png`, dataUrl.split(',')[1], { base64: true });
+                    }
+                }
+                applyBoardToCanvas(origIdx);
+            } else {
+                const dataUrl = canvas.toDataURL('image/png');
+                zip.file(`${slug}-poster-hd.png`, dataUrl.split(',')[1], { base64: true });
+            }
+
+            const captionText = document.getElementById('output-caption').value || '';
+            zip.file('caption-copywriting.txt', captionText);
+
+            if (state.boards && state.boards.length > 0) {
+                const boardsSummary = state.boards.map((b, idx) =>
+                    `=== #${idx + 1} [${b.tag || 'BOARD'}] ===\nJudul: ${b.title || ''}\nDetail / VO: ${b.detail || ''}\n`
+                ).join('\n');
+                zip.file('multi-board-script.txt', boardsSummary);
+            }
+
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${slug}-campaign-pack.zip`;
+            a.click();
+            showToast('Paket Desain (.ZIP) berhasil diunduh!', 'success');
+        }
+
+        function copyCaptionClipboard() {
+            const ta = document.getElementById('output-caption');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Caption berhasil disalin ke clipboard!', 'success');
+        }
+
+        async function saveProjectToStorage() {
+            try {
+                const proj = { id: Date.now(), brand: state.brandName, headline: state.headline, engine: state.engineId, thumb: canvas.toDataURL('image/jpeg', 0.7), date: new Date().toLocaleDateString('id-ID'), snapshot: takeSnapshot() };
+                await idb('readwrite', st => st.put(proj));
+                state.projects.unshift(proj);
+                updateDashboardStats();
+                renderSavedProjects();
+                showToast('Proyek lengkap tersimpan di My Designs!', 'success');
+            } catch (e) {
+                console.warn(e);
+                showToast('Gagal menyimpan proyek. Unduh PNG/ZIP sebagai cadangan.', 'error');
+            }
+        }
+
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function renderSavedProjects() {
+            const q = (document.getElementById('search-projects')?.value || '').toLowerCase();
+            const filtered = state.projects.filter(p =>
+                (p.brand || '').toLowerCase().includes(q) || (p.headline || '').toLowerCase().includes(q)
+            );
+            const grid = document.getElementById('all-projects-grid');
+            const recentGrid = document.getElementById('dashboard-recent-grid');
+
+            const cardHtml = p => `
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card rounded-4 border overflow-hidden shadow-xs h-100">
+                        <img src="${esc(p.thumb)}" class="card-img-top object-fit-cover bg-light" style="height: 175px;">
+                        <div class="card-body p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="fw-bold text-fm-purple text-uppercase" style="font-size:0.62rem;">${esc(p.brand)} · ${esc(p.date)}</span>
+                                <h6 class="fw-bolder text-dark text-truncate mt-1 mb-2 text-xs-custom">${esc(p.headline)}</h6>
+                            </div>
+                            <div class="d-flex gap-2 pt-1">
+                                <button onclick="openSavedProject(${p.id})" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold flex-fill text-xxs-custom">Buka di Studio</button>
+                                <button onclick="deleteSavedProject(${p.id})" class="btn btn-sm btn-outline-danger fw-bold text-xxs-custom">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (grid) {
+                grid.innerHTML = filtered.length
+                    ? filtered.map(cardHtml).join('')
+                    : `<div class="col-12 text-center text-secondary py-5 text-xs-custom">Belum ada desain tersimpan.</div>`;
+            }
+            if (recentGrid) {
+                recentGrid.innerHTML = state.projects.slice(0, 4).length
+                    ? state.projects.slice(0, 4).map(cardHtml).join('')
+                    : `<div class="col-12 text-secondary py-3 text-xs-custom">Belum ada desain tersimpan. Buat desain pertama Anda di AI Design Studio!</div>`;
+            }
+        }
+
+        async function openSavedProject(id) {
+            const proj = state.projects.find(p => p.id === id);
+            if (!proj) return;
+            if (proj.snapshot) {
+                await restoreSnapshot(proj.snapshot);
+                updateCarouselNavigatorUI();
+                if (state.boards.length) renderBoardsGrid(ENGINES.find(e => e.id === state.engineId) || ENGINES[0], state.boards);
+                setOutputSubView('canvas');
+                switchPage('generator');
+                toggleFullAIPosterMode(state.isFullAIPoster);
+                showToast('Proyek dibuka dan bisa diedit lagi.', 'success');
+                return;
+            }
+            state.brandName = proj.brand;
+            state.headline = proj.headline;
+            state.boards = [];
+            state.boardImages = [];
+            state.boardFull = [];
+            state.activeBoardIdx = 0;
+            state.bgImageObj = await loadImageAsync(proj.thumb);
+            state.isFullAIPoster = true;
+            updateCarouselNavigatorUI();
+            setOutputSubView('canvas');
+            switchPage('generator');
+            renderCanvas();
+            showToast('Desain dimuat ke Studio!', 'success');
+        }
+
+        async function deleteSavedProject(id) {
+            try {
+                await idb('readwrite', st => st.delete(id));
+            } catch (e) {
+                return showToast('Gagal menghapus proyek.', 'error');
+            }
+            state.projects = state.projects.filter(p => p.id !== id);
+            updateDashboardStats();
+            renderSavedProjects();
+        }
+
+        function saveAssetToLibrary(name, dataUrl) {
+            const img = new Image();
+            img.onload = () => {
+                const maxSide = 720;
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const isPng = dataUrl.startsWith('data:image/png');
+                const compactUrl = isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8);
+
+                state.assets.unshift({ id: Date.now() + Math.random(), name, dataUrl: compactUrl });
+                try {
+                    localStorage.setItem('fm_studio_assets_v2', JSON.stringify(state.assets.slice(0, 20)));
+                } catch (e) {
+                    state.assets = state.assets.slice(0, 8);
+                    try {
+                        localStorage.setItem('fm_studio_assets_v2', JSON.stringify(state.assets));
+                    } catch (_) {}
+                }
+                updateDashboardStats();
+            };
+            img.src = dataUrl;
+        }
+
+        function handleBulkAssetUpload(e) {
+            const files = Array.from(e.target.files || []);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    saveAssetToLibrary(file.name, ev.target.result);
+                    setTimeout(renderAssetsLibrary, 200);
+                };
+                reader.readAsDataURL(file);
+            });
+            showToast(`${files.length} aset ditambahkan ke Asset Library!`, 'success');
+        }
+
+        function renderAssetsLibrary() {
+            const grid = document.getElementById('all-assets-grid');
+            if (!grid) return;
+            grid.innerHTML = state.assets.length
+                ? state.assets.map((a, idx) => `
+                    <div class="col-6 col-sm-3 col-lg-2">
+                        <div class="card rounded-3 border p-2 h-100 position-relative">
+                            <button onclick="deleteLibraryAsset(${idx})" title="Hapus Aset" class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-1 fw-bold p-0 shadow" style="width:22px;height:22px;line-height:1;">×</button>
+                            <img src="${esc(a.dataUrl)}" class="w-100 bg-light rounded-2 object-fit-contain mb-2" style="height: 95px;">
+                            <span class="text-secondary text-truncate d-block mb-2" style="font-size:0.62rem;">${esc(a.name)}</span>
+                            <div class="row g-1 mt-auto">
+                                <div class="col-6">
+                                    <button onclick="useLibraryAsset(${idx}, 'product')" class="btn btn-sm bg-fm-soft text-fm-purple fw-bold w-100 py-1 px-1" style="font-size:0.58rem;">Sbg Produk</button>
+                                </div>
+                                <div class="col-6">
+                                    <button onclick="useLibraryAsset(${idx}, 'logo')" class="btn btn-sm bg-success-subtle text-success fw-bold w-100 py-1 px-1" style="font-size:0.58rem;">Sbg Logo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')
+                : `<div class="col-12 text-center text-secondary py-5 text-xs-custom">Belum ada aset tersimpan.</div>`;
+        }
+
+        function deleteLibraryAsset(idx) {
+            state.assets.splice(idx, 1);
+            try {
+                localStorage.setItem('fm_studio_assets_v2', JSON.stringify(state.assets));
+            } catch (_) {}
+            updateDashboardStats();
+            renderAssetsLibrary();
+            showToast('Aset dihapus dari Asset Library.', 'info');
+        }
+
+        async function useLibraryAsset(idx, target) {
+            const asset = state.assets[idx];
+            if (!asset) return;
+            const img = await loadImageAsync(asset.dataUrl);
+            const b64 = asset.dataUrl.split(',')[1];
+            const mime = asset.dataUrl.split(';')[0].split(':')[1] || 'image/png';
+            if (target === 'product') {
+                state.productImg = img;
+                state.productBase64 = b64;
+                state.productMime = mime;
+                document.getElementById('thumb-prod-box').innerHTML = `<img src="${asset.dataUrl}" class="w-100 h-100 object-fit-contain">`;
+                const actBtns = document.getElementById('prod-action-btns');
+                if (actBtns) actBtns.classList.remove('d-none');
+            } else {
+                state.logoImg = img;
+                state.logoBase64 = b64;
+                state.logoMime = mime;
+                document.getElementById('thumb-logo-box').innerHTML = `<img src="${asset.dataUrl}" class="w-100 h-100 object-fit-contain">`;
+                document.getElementById('btn-clear-logo').classList.remove('d-none');
+            }
+            switchPage('generator');
+            renderCanvas();
+            showToast(`Aset dipasang sebagai ${target === 'product' ? 'Produk' : 'Logo'}!`, 'success');
+        }
+
+        function saveBrandKit() {
+            state.brandKit = {
+                brandName: document.getElementById('kit-brand-name').value.trim(),
+                igHandle: document.getElementById('kit-ig-handle').value.trim(),
+                primary: document.getElementById('kit-primary').value,
+                accent: document.getElementById('kit-accent').value,
+                apiKey: document.getElementById('kit-api-key').value.trim()
+            };
+            try {
+                localStorage.setItem('fm_studio_brandkit_v2', JSON.stringify(state.brandKit));
+            } catch (_) {}
+            applySavedBrandKitToStudio();
+            showToast('Brand Kit & Pengaturan API berhasil disimpan!', 'success');
+        }
+
+        function applySavedBrandKitToStudio() {
+            if (!state.brandKit) return;
+            if (state.brandKit.brandName) {
+                document.getElementById('kit-brand-name').value = state.brandKit.brandName;
+                document.getElementById('input-brand').value = state.brandKit.brandName;
+                state.brandName = state.brandKit.brandName;
+            }
+            if (state.brandKit.igHandle) {
+                document.getElementById('kit-ig-handle').value = state.brandKit.igHandle;
+                if (!document.getElementById('input-footer-contact').value) {
+                    document.getElementById('input-footer-contact').value = state.brandKit.igHandle;
+                    state.footerContact = state.brandKit.igHandle;
+                }
+            }
+            if (state.brandKit.primary) {
+                document.getElementById('kit-primary').value = state.brandKit.primary;
+                document.getElementById('input-primary-color').value = state.brandKit.primary;
+                state.primaryColor = state.brandKit.primary;
+            }
+            if (state.brandKit.accent) {
+                document.getElementById('kit-accent').value = state.brandKit.accent;
+                document.getElementById('input-accent-color').value = state.brandKit.accent;
+                state.accentColor = state.brandKit.accent;
+            }
+            if (state.brandKit.apiKey) {
+                document.getElementById('kit-api-key').value = state.brandKit.apiKey;
+            }
+        }
+
+        function updateDashboardStats() {
+            const dEl = document.getElementById('stat-designs');
+            const aEl = document.getElementById('stat-assets');
+            if (dEl) dEl.textContent = state.projects.length;
+            if (aEl) aEl.textContent = state.assets.length;
+        }
+
+        function getTodayUsageKey() {
+            return 'fm_api_usage_' + new Date().toISOString().slice(0, 10);
+        }
+
+        function recordApiUsageRequest() {
+            try {
+                const k = getTodayUsageKey();
+                const count = parseInt(localStorage.getItem(k) || '0', 10) + 1;
+                localStorage.setItem(k, String(count));
+                renderApiUsageStats();
+            } catch (_) {}
+        }
+
+        function renderApiUsageStats() {
+            let count = 0;
+            try {
+                count = parseInt(localStorage.getItem(getTodayUsageKey()) || '0', 10);
+            } catch (_) {}
+            const sideBadge = document.getElementById('sidebar-usage-badge');
+            const todayEl = document.getElementById('usage-today-count');
+            if (sideBadge) sideBadge.textContent = `${count} req hari ini`;
+            if (todayEl) todayEl.textContent = `${count}x`;
+        }
+
+        function updateQuotaStatusUI(mode) {
+            const dot = document.getElementById('quota-indicator-dot');
+            const statusText = document.getElementById('usage-quota-status');
+            const sideDot = document.getElementById('sidebar-status-dot');
+            const sideText = document.getElementById('sidebar-status-text');
+            if (mode === 'limited') {
+                if (dot) dot.className = 'rounded-circle bg-danger d-inline-block';
+                if (statusText) {
+                    statusText.textContent = 'Limit Tercapai (429)';
+                    statusText.className = 'text-xs-custom fw-bolder text-danger';
+                }
+                if (sideDot) sideDot.className = 'rounded-circle bg-danger d-inline-block';
+                if (sideText) sideText.textContent = 'Quota Limit (429)';
+            } else {
+                if (dot) dot.className = 'rounded-circle bg-success d-inline-block';
+                if (statusText) {
+                    statusText.textContent = 'Aman / Tersedia';
+                    statusText.className = 'text-xs-custom fw-bolder text-success';
+                }
+                if (sideDot) sideDot.className = 'rounded-circle bg-success d-inline-block';
+                if (sideText) sideText.textContent = 'Gemini AI Ready';
+            }
+        }
+
+        function initWelcomeNotice() {
+            const modal = document.getElementById('welcome-notice-modal');
+            if (!modal) return;
+            try {
+                const hidden = localStorage.getItem('fm_hide_welcome_v1') === '1';
+                if (!hidden) {
+                    modal.classList.remove('d-none');
+                    if (window.lucide) lucide.createIcons();
+                }
+            } catch (_) {
+                modal.classList.remove('d-none');
+            }
+        }
+
+        function dismissWelcomeNotice(goToApi) {
+            const modal = document.getElementById('welcome-notice-modal');
+            const chk = document.getElementById('chk-hide-welcome');
+            if (chk && chk.checked) {
+                try {
+                    localStorage.setItem('fm_hide_welcome_v1', '1');
+                } catch (_) {}
+            }
+            if (modal) modal.classList.add('d-none');
+            if (goToApi) switchPage('brand');
+        }
+
+        window.onload = function () {
+            loadProjects();
+            initEnginesUI();
+            applySavedBrandKitToStudio();
+            updateDashboardStats();
+            renderApiUsageStats();
+            renderSavedProjects();
+            renderCanvas();
+            initWelcomeNotice();
+        };
+    </script>
+</body>
+</html>
